@@ -1,0 +1,68 @@
+1
+00:00:00,000 --> 00:00:08,950
+Here is a walk drawn as an x–t graph: out 12 meters in 4 seconds, a 2-second stop, then back home.
+
+2
+00:00:09,000 --> 00:00:17,506
+Slope means rise over run. Rise 12 meters, run 4 seconds: the velocity is plus 3 meters per second.
+
+3
+00:00:17,556 --> 00:00:27,506
+A flat line has zero slope: standing still. A line going down has a negative slope: walking back at minus 3 meters per second.
+
+4
+00:00:27,556 --> 00:00:35,506
+Now a v–t graph. A cart speeds up from 4 to 10 meters per second in 3 seconds.
+
+5
+00:00:35,556 --> 00:00:43,140
+The slope is the acceleration: rise 6 meters per second, run 3 seconds, so a is 2 meters per second squared.
+
+6
+00:00:43,190 --> 00:00:50,140
+Same idea as before: the slope of any graph tells how fast the thing on the up axis is changing.
+
+7
+00:00:50,190 --> 00:00:57,140
+How far did the cart go? Shade the area under the v–t line.
+
+8
+00:00:57,190 --> 00:01:06,140
+Split it: a rectangle, 4 times 3 equals 12 meters, plus a triangle, one half times 3 times 6 equals 9 meters.
+
+9
+00:01:06,190 --> 00:01:16,210
+Total 21 meters. Or use the average velocity: 4 plus 10, divided by 2, times 3. Also 21 meters.
+
+10
+00:01:16,260 --> 00:01:24,210
+Now turn the picture into equations. Call the starting speed v0, the acceleration a, and the time t.
+
+11
+00:01:24,260 --> 00:01:31,210
+The line rises by a times t, so the final speed is v equals v0 plus a t.
+
+12
+00:01:31,260 --> 00:01:38,492
+The area is a rectangle, v0 times t, plus a triangle, one half times t times a t.
+
+13
+00:01:38,542 --> 00:01:48,824
+So x equals v0 t plus one half a t squared. Check: 4 times 3, plus one half times 2 times 9, equals 21 meters.
+
+14
+00:01:48,874 --> 00:01:56,824
+A cyclist rides 3 kilometers to the library at 12 kilometers per hour, and comes back at 18.
+
+15
+00:01:56,874 --> 00:02:02,824
+Going takes 15 minutes. Coming back takes only 10 minutes.
+
+16
+00:02:02,874 --> 00:02:11,354
+Average speed is total distance over total time: 6 kilometers in 25 minutes, which is 14.4 kilometers per hour.
+
+17
+00:02:11,404 --> 00:02:16,354
+Not 15! The slow part lasts longer, so it counts for more.
+

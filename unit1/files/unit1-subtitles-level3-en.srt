@@ -1,0 +1,64 @@
+1
+00:00:00,000 --> 00:00:08,950
+Drop a ball. Ignoring air, everything falls with the same acceleration, g, about 10 meters per second squared.
+
+2
+00:00:09,000 --> 00:00:15,950
+Every second it falls faster: 10, then 20, then 30 meters per second.
+
+3
+00:00:16,000 --> 00:00:26,058
+Distance fallen is 5 t squared: 5, 20, 45 meters. The gaps grow 5, 15, 25, in the ratio 1 to 3 to 5.
+
+4
+00:00:26,108 --> 00:00:34,058
+A friend drops a ruler and you catch it. The farther it falls, the slower you reacted.
+
+5
+00:00:34,108 --> 00:00:43,056
+Use d equals 5 t squared. Caught at 20 centimeters? That is 0.2 meters, so t is 0.2 seconds.
+
+6
+00:00:43,106 --> 00:00:52,056
+The time marks are not evenly spaced, because the ruler keeps speeding up as it falls.
+
+7
+00:00:52,106 --> 00:01:01,332
+Two cars brake with the same deceleration, 7.5 meters per second squared. One goes 15 meters per second, the other 30.
+
+8
+00:01:01,382 --> 00:01:08,332
+On the v–t graph, the triangle of the fast car is twice as tall and twice as wide.
+
+9
+00:01:08,382 --> 00:01:18,332
+So its area, the braking distance, is four times as big: 15 meters versus 60 meters. Speed matters a lot!
+
+10
+00:01:18,382 --> 00:01:27,332
+Car B chases car A, which is 100 meters ahead. A goes 20 meters per second and B goes 25.
+
+11
+00:01:27,382 --> 00:01:36,294
+Seen from car A, car B creeps closer at only 5 meters per second, so it takes 100 divided by 5, which is 20 seconds.
+
+12
+00:01:36,344 --> 00:01:45,294
+If they drove toward each other, the speeds would add: 45 meters per second, and they would meet in about 2.2 seconds.
+
+13
+00:01:45,344 --> 00:01:52,294
+Competition questions give five choices and about one minute each. Here is a quick way to work.
+
+14
+00:01:52,344 --> 00:01:57,294
+One: read the graph axes and the units first.
+
+15
+00:01:57,344 --> 00:02:03,294
+Two: estimate before you calculate, then cross out choices that are impossible.
+
+16
+00:02:03,344 --> 00:02:09,370
+Three: check with a second method, like area and equation. Now try the practice set!
+
