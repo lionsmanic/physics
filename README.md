@@ -1,6 +1,6 @@
 # Physics at Home · 在家學物理
 
-Middle-school physics for a young learner, in English with a Traditional Chinese switch, on two tracks: NGSS-style English questions and Taiwan 會考-style Chinese questions.
+Middle-school physics for a young learner, in English with a Traditional Chinese switch, on two tracks: NGSS-style English questions and Taiwan 會考-style Chinese questions, plus an IJSO-style challenge layer (our own problems, with official IJSO past items cited by year and number).
 Eleven units follow Taiwan's junior-high science curriculum (自然科學領域) and the US NGSS middle-school physical science standards.
 
 Each unit has:
