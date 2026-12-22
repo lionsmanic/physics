@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>直線運動實驗室</title>
+<meta name="claude:search" content="An interactive middle-school physics lab on straight-line motion. Learners set a car's starting speed and acceleration, predict the shape of its position-time graph, then watch the car run while ticker-tape dots, a position-time graph and a velocity-time graph draw live. Bright yellow cartoon style, English with a Traditional Chinese switch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6d6,#17162b);--sun:light-dark(#ffd23f,#2a2850);--ink:light-dark(#1b1b3a,#f7f3e3);--soft:light-dark(#5b5a7a,#c9c6e6);
+--card:light-dark(#ffffff,#22213d);--line:light-dark(#e8d9a6,#3b3966);--hot:#ff5a36;--teal:light-dark(#137a7a,#4fd1c5);--grid:light-dark(#efe6c8,#34325c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans TC","Fredoka",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Fredoka","Noto Sans TC",sans-serif;line-height:1.1;margin:0}
+.band{padding:clamp(20px,4vw,44px) max(5vw,16px)}
+.top{background:var(--sun)}
+.wrap{max-width:1100px;margin:0 auto}
+.head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+.sub{margin:.4em 0 0;font-size:19px}
+.lang{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--ink);font:600 16px "Fredoka","Noto Sans TC";padding:0 16px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--sun)}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.stage{background:var(--card);border-radius:22px;border:3px solid var(--ink);margin-top:18px;overflow:hidden}
+svg.scene{display:block;width:100%;height:auto}
+.read{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 18px;border-top:3px solid var(--ink);font-weight:700;font-size:19px}
+.read b{color:var(--hot);font-variant-numeric:tabular-nums}
+.msg{padding:12px 18px;font-size:19px;font-weight:700;min-height:2.4em;border-top:2px dashed var(--line);background:var(--bg)}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:900;font-size:19px;margin-bottom:8px}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.pick button{flex:1 1 0;font:700 17px "Noto Sans TC","Fredoka";min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:4px 8px;white-space:nowrap}
+.pick button[aria-pressed=true]{border-color:var(--ink);background:var(--sun);box-shadow:0 3px 0 var(--ink)}
+.pick svg{display:block;margin:0 auto;width:44px;height:30px}
+.go{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.big{font:900 22px "Noto Sans TC","Fredoka";min-height:60px;padding:0 28px;border-radius:18px;border:3px solid var(--ink);background:var(--hot);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.ghost{font:700 18px "Noto Sans TC";min-height:60px;padding:0 20px;border-radius:18px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.note{font-size:16px;color:var(--soft);margin:10px 0 0}
+h2{font-size:clamp(24px,4vw,32px);margin-bottom:12px}
+.formula{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:22px}
+.formula div{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:14px 18px}
+.formula b{display:block;font:600 30px "Fredoka",sans-serif;color:var(--hot)}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:17px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--ink);color:var(--sun);font-weight:700}
+td.ok{color:var(--teal);font-weight:900}
+.empty{color:var(--soft);font-size:17px}
+.think{display:grid;gap:12px}
+details{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 18px}
+summary{font-weight:700;font-size:19px;cursor:pointer;min-height:32px}
+details p{margin:.6em 0 0}
+.word{display:flex;flex-wrap:wrap;gap:10px}
+.word span{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font-weight:700}
+.word b{color:var(--hot)}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--soft);font-weight:700}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1 data-t="title">直線運動實驗室</h1>
+    <p class="sub"><a href="../index.html#unit-1" style="color:inherit">← Unit 1 page</a></p>
+    <p class="sub" data-t="sub">國中理化・直線運動：車子跑多快？速度有沒有在變？看點點和圖就知道。</p>
+   </div>
+   <div class="lang" role="group" aria-label="Language">
+    <button id="l-en" aria-pressed="true">English</button><button id="l-zh" aria-pressed="false">中文</button>
+   </div>
+  </div>
+
+  <div class="stage">
+   <svg class="scene" id="sv" viewBox="0 0 1000 540" role="img" aria-label="car on a track with position-time and velocity-time graphs"></svg>
+   <div class="read" aria-live="off"><span><span data-t="rt">時間 t</span> = <b id="rT">0.0</b> s</span><span><span data-t="rx">位置 x</span> = <b id="rX">0.0</b> m</span><span><span data-t="rv">速度 v</span> = <b id="rV">0.0</b> m/s</span></div>
+   <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+
+  <div class="ctrls">
+   <fieldset><legend data-t="lv0">起始速度 v₀</legend><div class="pick" id="g-v0"></div></fieldset>
+   <fieldset><legend data-t="la">加速度 a（每秒速度變多少）</legend><div class="pick" id="g-a"></div></fieldset>
+   <fieldset><legend data-t="lg">先猜：x–t 圖會長怎樣？</legend><div class="pick" id="g-g"></div></fieldset>
+  </div>
+  <div class="go">
+   <button class="big" id="go" data-t="go">出發！Go</button>
+   <button class="ghost" id="reset" data-t="again">車子回起點</button>
+  </div>
+  <p class="note" data-t="hint">紅點是「打點計時器」每 1 秒在跑道上留下的記號：點跟點越遠，代表那一秒跑得越多、越快。</p>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2 data-t="fh">兩個公式</h2>
+  <div class="formula">
+   <div><b>v̄ = Δx ÷ Δt</b><span data-t="f1">平均速度 = 位移 ÷ 經過的時間（單位 m/s）</span></div>
+   <div><b>a = Δv ÷ Δt</b><span data-t="f2">加速度 = 速度的改變 ÷ 經過的時間（單位 m/s²）</span></div>
+  </div>
+  <h2 data-t="rec">我的實驗紀錄</h2>
+  <p class="empty" id="recEmpty" data-t="recEmpty">還沒有紀錄。跑一次，結果會自動記在這裡，平均速度幫你算好了，你可以自己再驗算一次。</p>
+  <div class="table"><table class="stack" id="recTable" hidden>
+   <thead><tr><th data-t="c0">第幾次</th><th data-t="c1">v₀</th><th data-t="c2">a</th><th data-t="c3">時間</th><th data-t="c4">位移</th><th data-t="c5">平均速度</th><th data-t="c6">圖形猜對？</th></tr></thead>
+   <tbody id="recBody"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Watch first 先看動畫</h2>
+  <p style="margin:0 0 24px"><a href="animation.html" style="color:inherit;font-weight:700">Straight-line motion animated lesson · 直線運動教學動畫</a></p>
+  <h2 data-t="think">想一想</h2>
+  <div class="think">
+   <details><summary data-t="q1">v₀ = 4、a = 0 時，紅點的間隔有什麼規律？x–t 圖是什麼形狀？</summary><p data-t="a1">每秒都走 4 公尺，所以點的間隔一樣寬，x–t 圖是一條斜直線，這叫「等速度運動」。線越斜，速度越快。</p></details>
+   <details><summary data-t="q2">從靜止出發、a = +2，第 1、2、3 秒各走了幾公尺？</summary><p data-t="a2">大約 1、3、5 公尺（越來越多）。點的間隔越來越大，x–t 圖越來越陡，v–t 圖是一條往上的斜直線。</p></details>
+   <details><summary data-t="q3">a = −1 時車子最後停下來。v–t 圖長怎樣？</summary><p data-t="a3">速度每秒少 1 m/s，v–t 圖是往下的斜直線，碰到 0 就停。x–t 圖越來越平，最後變成水平線（位置不再改變）。</p></details>
+   <details><summary data-t="q4">挑戰：v–t 圖線底下的面積代表什麼？</summary><p data-t="a4">代表位移。例如 v₀ = 4、a = 0 跑 5 秒，v–t 圖下是 4 × 5 = 20 的長方形，車子正好走了 20 公尺。高中物理會常用這個想法。</p></details>
+   <details><summary data-t="q5">「速率」和「速度」有什麼不一樣？</summary><p data-t="a5">速率只說多快（大小）；速度除了多快，還要說往哪個方向。這個實驗只往右跑，所以兩個數字一樣。</p></details>
+  </div>
+  <h2 style="margin-top:28px" data-t="words">關鍵字</h2>
+  <div class="word">
+   <span><b>位置</b> position</span><span><b>位移</b> displacement</span><span><b>速率</b> speed</span><span><b>速度</b> velocity</span><span><b>加速度</b> acceleration</span><span><b>等速度運動</b> constant velocity</span><span><b>打點計時器</b> ticker timer</span>
+  </div>
+  <p class="note" data-t="foot">對應台灣十二年國教國中自然 Eb-Ⅳ-8（以距離、時間及方向描述物體運動），一般在國三上「直線運動」。美國 NGSS 中學沒有單獨的運動描述標準，這一課是 MS-PS2-2（運動改變與合力、質量的關係）的先備。模擬用等加速度公式計算，忽略摩擦。</p>
+ </div>
+</section>
+
+<script>
+{
+const T={
+zh:{title:"直線運動實驗室",sub:"國中理化・直線運動：車子跑多快？速度有沒有在變？看點點和圖就知道。",rt:"時間 t",rx:"位置 x",rv:"速度 v",lv0:"起始速度 v₀",la:"加速度 a（每秒速度變多少）",lg:"先猜：x–t 圖會長怎樣？",go:"出發！Go",again:"車子回起點",hint:"紅點是「打點計時器」每 1 秒在跑道上留下的記號：點跟點越遠，代表那一秒跑得越多、越快。",fh:"兩個公式",f1:"平均速度 = 位移 ÷ 經過的時間（單位 m/s）",f2:"加速度 = 速度的改變 ÷ 經過的時間（單位 m/s²）",rec:"我的實驗紀錄",recEmpty:"還沒有紀錄。跑一次，結果會自動記在這裡，平均速度幫你算好了，你可以自己再驗算一次。",c0:"第幾次",c1:"v₀",c2:"a",c3:"時間",c4:"位移",c5:"平均速度",c6:"圖形猜對？",think:"想一想",
+q1:"v₀ = 4、a = 0 時，紅點的間隔有什麼規律？x–t 圖是什麼形狀？",a1:"每秒都走 4 公尺，所以點的間隔一樣寬，x–t 圖是一條斜直線，這叫「等速度運動」。線越斜，速度越快。",q2:"從靜止出發、a = +2，第 1、2、3 秒各走了幾公尺？",a2:"大約 1、3、5 公尺（越來越多）。點的間隔越來越大，x–t 圖越來越陡，v–t 圖是一條往上的斜直線。",q3:"a = −1 時車子最後停下來。v–t 圖長怎樣？",a3:"速度每秒少 1 m/s，v–t 圖是往下的斜直線，碰到 0 就停。x–t 圖越來越平，最後變成水平線（位置不再改變）。",q4:"挑戰：v–t 圖線底下的面積代表什麼？",a4:"代表位移。例如 v₀ = 4、a = 0 跑 5 秒，v–t 圖下是 4 × 5 = 20 的長方形，車子正好走了 20 公尺。高中物理會常用這個想法。",q5:"「速率」和「速度」有什麼不一樣？",a5:"速率只說多快（大小）；速度除了多快，還要說往哪個方向。這個實驗只往右跑，所以兩個數字一樣。",words:"關鍵字",foot:"對應台灣十二年國教國中自然 Eb-Ⅳ-8（以距離、時間及方向描述物體運動），一般在國三上「直線運動」。美國 NGSS 中學沒有單獨的運動描述標準，這一課是 MS-PS2-2（運動改變與合力、質量的關係）的先備。模擬用等加速度公式計算，忽略摩擦。",
+aO:["−1 減速","0 等速","+1 加速","+2 加速"],gO:["直線","越來越陡","越來越平"],
+start:"選好起始速度和加速度，猜 x–t 圖的形狀，再按「出發」。",noGuess:"先猜 x–t 圖的形狀再出發，科學家都會先預測。",run:"車子在跑……注意紅點的間隔。",
+still:"v₀ = 0、a = 0：車子根本沒動，x–t 圖是一條平線。換個設定試試！",
+done:(t,x,v,ok,why)=>`跑了 ${t} 秒，位移 ${x} 公尺，平均速度 = ${x} ÷ ${t} ≈ ${v} m/s。${ok?"x–t 圖你猜對了！":"x–t 圖跟你猜的不一樣。"}${why}`,
+wNoA:"速度一直不變，所以是直線。",wUp:"速度一直變大，每秒走得越來越多，所以越來越陡。",wDown:"速度一直變小，每秒走得越來越少，所以越來越平。",
+wall:" 跑到 100 公尺終點。",stop:" 速度減到 0，車子停了。",yes:"對",no:"不對",xt:"x–t 圖（位置–時間）",vt:"v–t 圖（速度–時間）"},
+en:{title:"Straight-line motion lab",sub:"Middle-school physics: how fast is the car, and is its speed changing? The dots and graphs tell you.",rt:"time t",rx:"position x",rv:"velocity v",lv0:"Starting velocity v₀",la:"Acceleration a (change in velocity each second)",lg:"Predict: what will the x–t graph look like?",go:"Go!",again:"Back to start",hint:"The red dots are a ticker timer marking the car's spot every 1 second. Wider gaps mean the car went farther, so faster, in that second.",fh:"Two formulas",f1:"average velocity = displacement ÷ time (m/s)",f2:"acceleration = change in velocity ÷ time (m/s²)",rec:"My lab record",recEmpty:"No records yet. Run the car; the average velocity is worked out for you, so you can check it yourself.",c0:"Trial",c1:"v₀",c2:"a",c3:"Time",c4:"Displacement",c5:"Avg velocity",c6:"Graph guess",think:"Think about it",
+q1:"With v₀ = 4 and a = 0, what pattern do the dots make? What shape is the x–t graph?",a1:"The car covers 4 m every second, so the gaps are equal and the x–t graph is a straight sloping line: constant velocity. A steeper line means faster.",q2:"From rest with a = +2, how far does the car go in seconds 1, 2 and 3?",a2:"About 1, 3 and 5 m: more each second. The gaps widen, the x–t graph curves upward and the v–t graph is a rising straight line.",q3:"With a = −1 the car finally stops. What does the v–t graph look like?",a3:"Velocity drops 1 m/s each second, so the v–t graph is a falling straight line that ends at 0. The x–t graph flattens into a level line.",q4:"Challenge: what does the area under the v–t graph mean?",a4:"It is the displacement. With v₀ = 4 and a = 0 for 5 s, the area is a 4 × 5 = 20 rectangle, and the car went exactly 20 m.",q5:"What is the difference between speed and velocity?",a5:"Speed is only how fast. Velocity is how fast plus which direction. Here the car only goes right, so the numbers match.",words:"Key words",foot:"Matches Taiwan's junior-high science content Eb-Ⅳ-8 (describing motion with distance, time and direction), usually taught in grade 9. NGSS middle school has no separate motion-description standard; this lesson prepares for MS-PS2-2. The model uses constant-acceleration formulas and ignores friction.",
+aO:["−1 slow","0 steady","+1 speed up","+2 speed up"],gO:["Straight","Steeper","Flatter"],
+start:"Pick a starting velocity and acceleration, predict the x–t graph, then press Go.",noGuess:"Predict the graph shape first. Scientists always predict.",run:"Running… watch the gaps between the dots.",
+still:"v₀ = 0 and a = 0: the car never moves, so the x–t graph is flat. Try another setting!",
+done:(t,x,v,ok,why)=>`Ran ${t} s, displacement ${x} m, average velocity = ${x} ÷ ${t} ≈ ${v} m/s. ${ok?"Your graph guess was right!":"The graph was not what you guessed."} ${why}`,
+wNoA:"Velocity never changed, so it's a straight line.",wUp:"Velocity kept growing, so each second covered more ground and the line got steeper.",wDown:"Velocity kept shrinking, so each second covered less and the line flattened.",
+wall:" Reached the 100 m finish.",stop:" Velocity reached 0 and the car stopped.",yes:"Yes",no:"No",xt:"x–t graph (position vs time)",vt:"v–t graph (velocity vs time)"}};
+
+const V0=[0,4,8],A=[-1,0,1,2];
+const S={lang:"en",v0:1,a:1,guess:null,recs:[]};
+let L=T.zh,run=null,trace=[];
+const $=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TMAX=10,XMAX=100,VMAX=25;
+const TX0=50,TX1=950,px=x=>TX0+(TX1-TX0)*x/XMAX;
+const G1={x:70,y:220,w:380,h:250},G2={x:570,y:220,w:380,h:250};
+const gx=(g,t)=>g.x+g.w*t/TMAX,gy=(g,val,max)=>g.y+g.h-g.h*val/max;
+const shape=()=>A[S.a]===0?0:A[S.a]>0?1:2;
+
+function plan(){ /* end time of run */
+ const v0=V0[S.v0],a=A[S.a];let tEnd=TMAX,why="";
+ if(a<0&&v0/(-a)<tEnd){tEnd=v0/(-a);why="stop"}
+ const xAt=t=>v0*t+a*t*t/2;
+ if(xAt(tEnd)>XMAX){ /* solve for 100 m */
+  tEnd=a===0?XMAX/v0:(-v0+Math.sqrt(v0*v0+2*a*XMAX))/a;why="wall"}
+ return{v0,a,tEnd,why,xAt,vAt:t=>v0+a*t};
+}
+
+function axes(g,title,max,unit,stepY){
+ let s=`<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" fill="var(--card)" stroke="currentColor" stroke-width="2"/>`;
+ for(let t=0;t<=TMAX;t+=2)s+=`<line x1="${gx(g,t)}" y1="${g.y}" x2="${gx(g,t)}" y2="${g.y+g.h}" stroke="var(--grid)"/><text x="${gx(g,t)}" y="${g.y+g.h+22}" font-size="16" text-anchor="middle" fill="currentColor">${t}</text>`;
+ for(let y=0;y<=max;y+=stepY)s+=`<line x1="${g.x}" y1="${gy(g,y,max)}" x2="${g.x+g.w}" y2="${gy(g,y,max)}" stroke="var(--grid)"/><text x="${g.x-8}" y="${gy(g,y,max)+5}" font-size="16" text-anchor="end" fill="currentColor">${y}</text>`;
+ s+=`<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+ s+=`<text x="${g.x}" y="${g.y-14}" font-size="19" font-weight="700" fill="currentColor">${title}</text><text x="${g.x+g.w}" y="${g.y+g.h+22}" font-size="16" text-anchor="end" fill="currentColor">t (s)</text><text x="${g.x+g.w-6}" y="${g.y-14}" font-size="16" text-anchor="end" fill="currentColor">${unit}</text>`;
+ return s;
+}
+
+function draw(t){
+ const p=plan(),x=trace.length?trace[trace.length-1].x:0;
+ let dots="";
+ for(const d of trace.filter(d=>Math.abs(d.t-Math.round(d.t))<1e-6))dots+=`<circle cx="${px(d.x)}" cy="150" r="6" fill="#ff5a36"/><text x="${px(d.x)}" y="178" font-size="14" text-anchor="middle" fill="currentColor">${Math.round(d.t)}s</text>`;
+ let ticks="";for(let m=0;m<=XMAX;m+=10)ticks+=`<line x1="${px(m)}" y1="150" x2="${px(m)}" y2="${m%50?160:166}" stroke="currentColor" stroke-width="2"/><text x="${px(m)}" y="${m%50?0:196}" font-size="16" text-anchor="middle" fill="currentColor">${m%50?"":m+" m"}</text>`;
+ const line=(g,f,max)=>trace.length>1?`<polyline points="${trace.map(d=>`${gx(g,d.t).toFixed(1)},${gy(g,Math.min(f(d),max),max).toFixed(1)}`).join(" ")}" fill="none" stroke="#ff5a36" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`:"";
+ $("sv").innerHTML=`<rect width="1000" height="540" fill="var(--card)"/>
+ <rect x="${TX0-20}" y="130" width="${TX1-TX0+40}" height="20" rx="4" fill="#d9a066" stroke="currentColor" stroke-width="2"/>
+ <rect x="${TX1}" y="60" width="8" height="70" fill="currentColor"/><path d="M${TX1+8} 60 h40 v22 h-40z" fill="#137a7a"/>
+ ${ticks}${dots}
+ <g transform="translate(${px(x)},130)">
+  <path d="M-46 -12 Q-46 -40 -18 -42 L18 -42 Q34 -42 44 -24 L48 -12 Z" fill="#ff5a36" stroke="#1b1b3a" stroke-width="3"/>
+  <path d="M-12 -38 L14 -38 Q26 -38 32 -24 L-12 -24Z" fill="#bfe9ff" stroke="#1b1b3a" stroke-width="2"/>
+  <circle cx="-26" cy="-10" r="10" fill="#1b1b3a"/><circle cx="28" cy="-10" r="10" fill="#1b1b3a"/>
+ </g>
+ ${axes(G1,L.xt,XMAX,"x (m)",20)}${axes(G2,L.vt,VMAX,"v (m/s)",5)}
+ ${line(G1,d=>d.x,XMAX)}${line(G2,d=>d.v,VMAX)}`;
+ $("sv").style.color=getComputedStyle(document.body).color;
+ const last=trace[trace.length-1]||{t:0,x:0,v:p.v0};
+ $("rT").textContent=last.t.toFixed(1);$("rX").textContent=last.x.toFixed(1);$("rV").textContent=last.v.toFixed(1);
+}
+
+function go(){
+ if(run)return;
+ if(S.guess==null){say(L.noGuess);return}
+ const p=plan();
+ if(p.v0===0&&p.a===0){trace=[{t:0,x:0,v:0}];draw();say(L.still);return}
+ if(p.a<0&&p.v0===0){trace=[{t:0,x:0,v:0}];draw();say(L.still);return}
+ trace=[{t:0,x:0,v:p.v0}];say(L.run);
+ const t0=performance.now(),speed=reduce?1000:1.6; /* sim seconds per real second */
+ const step=now=>{
+  const t=Math.min(p.tEnd,(now-t0)/1000*speed);
+  const whole=Math.floor(t);const lastT=trace[trace.length-1].t;
+  for(let k=Math.floor(lastT)+1;k<=whole;k++)trace.push({t:k,x:p.xAt(k),v:p.vAt(k)});
+  trace.push({t,x:p.xAt(t),v:Math.max(0,p.vAt(t))});
+  draw();
+  if(t<p.tEnd){run=requestAnimationFrame(step)}else{run=null;finish(p)}
+ };
+ run=requestAnimationFrame(step);
+}
+function finish(p){
+ const t=+p.tEnd.toFixed(1),x=+p.xAt(p.tEnd).toFixed(1),v=+(x/t).toFixed(1),ok=S.guess===shape();
+ const why=[L.wNoA,L.wUp,L.wDown][shape()]+(p.why==="wall"?L.wall:p.why==="stop"?L.stop:"");
+ S.recs.push({v0:p.v0,a:p.a,t,x,v,ok});renderRecs();save();
+ say(L.done(t,x,v,ok,why));
+}
+function say(m){$("msg").textContent=m}
+function renderRecs(){
+ const has=S.recs.length>0;$("recTable").hidden=!has;$("recEmpty").hidden=has;
+ $("recBody").innerHTML=S.recs.map((r,i)=>`<tr><td>${i+1}</td><td>${r.v0} m/s</td><td>${r.a>0?"+":""}${r.a} m/s²</td><td>${r.t} s</td><td>${r.x} m</td><td>${r.v} m/s</td><td class="${r.ok?"ok":""}">${r.ok?L.yes:L.no}</td></tr>`).join("");
+}
+const icons=['<svg viewBox="0 0 44 30"><path d="M4 26 L40 4" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>','<svg viewBox="0 0 44 30"><path d="M4 26 Q30 26 40 3" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>','<svg viewBox="0 0 44 30"><path d="M4 26 Q12 4 40 4" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'];
+function pick(id,key,labels,html){
+ const g=$(id);
+ g.innerHTML=labels.map((o,i)=>`<button type="button" id="${id}-${i}" aria-pressed="${S[key]===i}">${html?html[i]:""}${o}</button>`).join("");
+ g.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{if(run)return;S[key]=i;g.querySelectorAll("button").forEach((x,j)=>x.setAttribute("aria-pressed",String(i===j)));if(key!=="guess"){trace=[];draw()}say(L.start);});
+}
+function i18n(){
+ L=T[S.lang];document.documentElement.lang=S.lang==="zh"?"zh-Hant":"en";
+ document.querySelectorAll("[data-t]").forEach(e=>{const v=L[e.dataset.t];if(typeof v==="string")e.textContent=v});
+ $("l-zh").setAttribute("aria-pressed",String(S.lang==="zh"));$("l-en").setAttribute("aria-pressed",String(S.lang==="en"));
+ pick("g-v0","v0",V0.map(v=>v+" m/s"));pick("g-a","a",L.aO);pick("g-g","guess",L.gO,icons);
+ draw();renderRecs();say(L.start);
+}
+function save(){try{localStorage.setItem("u1-motion-recs",JSON.stringify(S.recs))}catch(e){}}
+function start(d){
+ if(d&&typeof d==="object")Object.assign(S,d);
+ if(!S.recs.length){try{const r=JSON.parse(localStorage.getItem("u1-motion-recs")||"[]");if(Array.isArray(r))S.recs=r}catch(e){}}
+ $("l-zh").onclick=()=>{S.lang="zh";i18n()};$("l-en").onclick=()=>{S.lang="en";i18n()};
+ $("go").onclick=go;
+ $("reset").onclick=()=>{if(run){cancelAnimationFrame(run);run=null}trace=[];draw();say(L.start)};
+ i18n();
+ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>draw());
+ new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+}
+window.claude?.hot?.snapshot?.(()=>({lang:S.lang,v0:S.v0,a:S.a,guess:S.guess,recs:S.recs}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

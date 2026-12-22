@@ -1,0 +1,84 @@
+1
+00:00:00,000 --> 00:00:05,950
+Where is the car? First we pick a starting point, the reference point: 0 meters.
+
+2
+00:00:06,000 --> 00:00:13,556
+The car drives to 30 meters. Its position changed by +30 meters. That change is the displacement.
+
+3
+00:00:13,606 --> 00:00:19,556
+Now it drives back home. In total it traveled 60 meters...
+
+4
+00:00:19,606 --> 00:00:24,614
+...but it ended where it started, so the displacement for the whole trip is 0.
+
+5
+00:00:24,664 --> 00:00:32,614
+This car moves 20 meters in 5 seconds. Watch the clock.
+
+6
+00:00:32,664 --> 00:00:39,614
+Speed is distance divided by time: 20 divided by 5 is 4 meters per second.
+
+7
+00:00:39,664 --> 00:00:44,672
+Velocity is speed plus a direction: 4 meters per second to the right.
+
+8
+00:00:44,722 --> 00:00:49,672
+If it drove to the left, we would write minus 4 meters per second.
+
+9
+00:00:49,722 --> 00:00:58,172
+A ticker timer drops one dot every second. When the velocity stays the same...
+
+10
+00:00:58,222 --> 00:01:04,672
+...the car covers the same distance each second, so the dots are evenly spaced.
+
+11
+00:01:04,722 --> 00:01:11,672
+Speeding up? The gaps grow. Slowing down? The gaps shrink.
+
+12
+00:01:11,722 --> 00:01:20,672
+Let's plot the car's position against time. This is called an x–t graph.
+
+13
+00:01:20,722 --> 00:01:27,672
+Constant velocity makes a straight line. A steeper line means a faster car.
+
+14
+00:01:27,722 --> 00:01:37,672
+A car that speeds up makes a line that curves upward, getting steeper and steeper.
+
+15
+00:01:37,722 --> 00:01:45,672
+Acceleration is how much the velocity changes every second.
+
+16
+00:01:45,722 --> 00:01:54,346
+From 0 to 10 meters per second in 5 seconds: a equals 10 divided by 5, which is 2 meters per second squared.
+
+17
+00:01:54,396 --> 00:02:00,346
+On a v–t graph, steady acceleration is a straight rising line.
+
+18
+00:02:00,396 --> 00:02:06,636
+The area under the line is the distance: one half times 5 times 10 equals 25 meters.
+
+19
+00:02:06,686 --> 00:02:14,636
+A car moving at 12 meters per second sees a red light and brakes. It stops in 4 seconds.
+
+20
+00:02:14,686 --> 00:02:23,544
+Its acceleration is 0 minus 12, divided by 4: minus 3 meters per second squared. The minus sign means slowing down.
+
+21
+00:02:23,594 --> 00:02:32,544
+Look: the dots get closer together. Next time you ride in a car, watch how the speed changes!
+

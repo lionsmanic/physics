@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>直線運動教學動畫</title>
+<meta name="claude:search" content="An animated, narrated physics lesson on straight-line motion in six short scenes: position and displacement, speed and velocity, ticker tape, position-time graphs, acceleration with velocity-time graphs, and a braking car. It has play, pause, previous and next controls, English or Chinese subtitles, original music, sound effects and optional read-aloud. Warm yellow cartoon style, like an explainer video.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#17162b);--ink:light-dark(#1b1b3a,#f7f3e3);--soft:light-dark(#4b4a6a,#c9c6e6);--card:light-dark(#fff6d6,#22213d);--hot:#ff5a36;--line:light-dark(#1b1b3a,#4b4980)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans TC","Fredoka",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1060px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px)}
+h1{font:600 clamp(28px,5vw,44px)/1.1 "Fredoka","Noto Sans TC",sans-serif;margin:0}
+.sub{margin:.35em 0 16px;font-size:18px}
+.screen{background:#000;border:4px solid var(--ink);border-radius:18px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#fff6d6}
+.bar{height:8px;background:#2a2850}.bar div{height:100%;background:var(--hot);width:0}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button{font:700 17px "Noto Sans TC","Fredoka",sans-serif;min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#play{background:var(--hot);color:#fff;border-color:var(--ink);min-width:120px;font-size:19px}
+.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.grp span{font-weight:700;margin-right:2px}
+.grp button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:14px}
+.chips button{text-align:left;font-size:15px;line-height:1.3;padding:8px 12px}
+.chips button[aria-current=true]{background:var(--ink);color:var(--card)}
+.note{font-size:15px;color:var(--soft);margin:12px 0 0}
+a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Straight-line motion · 直線運動</h1>
+ <p class="sub">Unit 1 animated lesson, about 2½ minutes · 第一單元教學動畫，約兩分半 · <a href="../index.html#unit-1">← Unit 1 page</a></p>
+ <div class="screen">
+  <canvas id="cv" width="1280" height="720" aria-label="Animated physics lesson"></canvas>
+  <div class="bar"><div id="prog"></div></div>
+ </div>
+ <p class="sr" id="live" aria-live="polite"></p>
+ <div class="ctrl">
+  <button id="prev" aria-label="Previous scene">⏮ Prev</button>
+  <button id="play">▶ Play</button>
+  <button id="next" aria-label="Next scene">Next ⏭</button>
+  <div class="grp" role="group" aria-label="Subtitles"><span>CC</span>
+   <button id="cc-en" aria-pressed="true">EN</button><button id="cc-zh" aria-pressed="false">中文</button><button id="cc-both" aria-pressed="false">Both 雙語</button><button id="cc-off" aria-pressed="false">Off</button>
+  </div>
+  <button id="snd" aria-pressed="true">🔊 Sound on</button>
+  <button id="narr" aria-pressed="false">🗣 Read aloud: off</button>
+ </div>
+ <div class="chips" id="chips"></div>
+ <p class="note">The music and sound effects were made for this lesson. Turn on Read aloud to hear the subtitles in your device's own voice; how it sounds depends on the phone or computer. 配樂與音效是為這支動畫原創的；打開 Read aloud 會用裝置內建語音念字幕，聲音依裝置而定。</p>
+ <audio id="au" src="soundtrack.mp3" preload="auto"></audio>
+ <p class="note">Try it yourself next: <a href="lab.html">Straight-line motion lab 直線運動實驗室</a></p>
+</div>
+<script>
+(function (root) {
+const C = { bg: '#fff6d6', ink: '#1b1b3a', soft: '#6b6a8a', hot: '#ff5a36', teal: '#137a7a', sun: '#ffd23f', road: '#e9d9a8', card: '#ffffff', grid: '#eadfb8' };
+const W = 1280, H = 720, SUB = 150, STAGE = H - SUB;
+const FONT = 'ZH, "Noto Sans TC", "Fredoka", system-ui, sans-serif';
+const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+const ss = u => { u = cl(u, 0, 1); return u * u * (3 - 2 * u); };
+const seg = (t, a, b) => cl((t - a) / (b - a), 0, 1);
+
+function txt(g, s, x, y, size, col, align, bold) {
+  g.font = (bold ? 'bold ' : '') + size + 'px ' + FONT;
+  g.fillStyle = col || C.ink; g.textAlign = align || 'left'; g.textBaseline = 'alphabetic';
+  g.fillText(s, x, y);
+}
+function fade(g, a, fn) { if (a <= 0) return; g.save(); g.globalAlpha = Math.min(1, a); fn(); g.restore(); }
+function box(g, x, y, w, h, fill, stroke) {
+  g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, 16); else g.rect(x, y, w, h);
+  g.fillStyle = fill || C.card; g.fill(); g.strokeStyle = stroke || C.ink; g.lineWidth = 3; g.stroke();
+}
+function car(g, x, y, s, col) {
+  g.save(); g.translate(x, y); g.scale(s || 1, s || 1);
+  g.fillStyle = 'rgba(0,0,0,.15)'; g.beginPath(); g.ellipse(0, 2, 56, 7, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = col || C.hot; g.strokeStyle = C.ink; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(-50, -12); g.quadraticCurveTo(-50, -44, -20, -46); g.lineTo(18, -46); g.quadraticCurveTo(36, -46, 46, -26); g.lineTo(52, -12); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#bfe9ff'; g.beginPath(); g.moveTo(-14, -41); g.lineTo(14, -41); g.quadraticCurveTo(27, -41, 33, -26); g.lineTo(-14, -26); g.closePath(); g.fill(); g.lineWidth = 2; g.stroke();
+  for (const cx of [-30, 32]) { g.fillStyle = C.ink; g.beginPath(); g.arc(cx, -10, 12, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ddd'; g.beginPath(); g.arc(cx, -10, 4.5, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+}
+function track(g, max, y, step, x0, x1) {
+  x0 = x0 || 140; x1 = x1 || 1140; const px = v => x0 + (x1 - x0) * v / max;
+  g.fillStyle = C.road; g.fillRect(x0 - 30, y, x1 - x0 + 60, 18); g.strokeStyle = C.ink; g.lineWidth = 2; g.strokeRect(x0 - 30, y, x1 - x0 + 60, 18);
+  for (let v = 0; v <= max; v += step) { g.beginPath(); g.moveTo(px(v), y + 18); g.lineTo(px(v), y + 30); g.stroke(); txt(g, v + ' m', px(v), y + 54, 22, C.ink, 'center'); }
+  return px;
+}
+function arrow(g, x1, y1, x2, y2, col, w) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 4) return;
+  w = w || 6; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 20;
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - L * Math.cos(a - 0.45), y2 - L * Math.sin(a - 0.45)); g.lineTo(x2 - L * Math.cos(a + 0.45), y2 - L * Math.sin(a + 0.45)); g.closePath(); g.fill();
+}
+function axes(g, ox, oy, w, h, xmax, ymax, sx, sy, xl, yl) {
+  const X = v => ox + w * v / xmax, Y = v => oy - h * v / ymax;
+  g.fillStyle = C.card; g.fillRect(ox, oy - h, w, h); g.strokeStyle = C.grid; g.lineWidth = 1;
+  for (let v = 0; v <= xmax; v += sx) { g.beginPath(); g.moveTo(X(v), oy); g.lineTo(X(v), oy - h); g.stroke(); txt(g, String(v), X(v), oy + 26, 20, C.ink, 'center'); }
+  for (let v = 0; v <= ymax; v += sy) { g.beginPath(); g.moveTo(ox, Y(v)); g.lineTo(ox + w, Y(v)); g.stroke(); txt(g, String(v), ox - 10, Y(v) + 7, 20, C.ink, 'right'); }
+  g.strokeStyle = C.ink; g.lineWidth = 2.5; g.strokeRect(ox, oy - h, w, h);
+  txt(g, xl, ox + w + 12, oy + 7, 22, C.ink, 'left'); txt(g, yl, ox, oy - h - 14, 22, C.ink, 'left');
+  return { X, Y };
+}
+function plot(g, f, t0, t1, A, col, w) {
+  if (t1 - t0 < 1e-6) return;
+  g.strokeStyle = col; g.lineWidth = w || 6; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath();
+  const n = 60; for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n, x = A.X(t), y = A.Y(f(t)); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.stroke();
+}
+function dots(g, px, xs, y, col) {
+  g.fillStyle = '#fdf0c4'; g.fillRect(px(0) - 30, y - 16, px(30) - px(0) + 60, 32);
+  for (const x of xs) { g.fillStyle = col || C.hot; g.beginPath(); g.arc(px(x), y, 8, 0, Math.PI * 2); g.fill(); }
+}
+function clock(g, x, y, s) {
+  g.fillStyle = C.card; g.strokeStyle = C.ink; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 46, 0, Math.PI * 2); g.fill(); g.stroke();
+  const a = -Math.PI / 2 + (s % 60) / 60 * Math.PI * 2 * 6;
+  g.strokeStyle = C.hot; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 34 * Math.cos(a), y + 34 * Math.sin(a)); g.stroke();
+  txt(g, 't = ' + s.toFixed(1) + ' s', x, y + 82, 28, C.ink, 'center', true);
+}
+function house(g, x, y) { g.fillStyle = C.teal; g.fillRect(x - 28, y - 50, 56, 50); g.fillStyle = C.ink; g.beginPath(); g.moveTo(x - 38, y - 48); g.lineTo(x, y - 82); g.lineTo(x + 38, y - 48); g.closePath(); g.fill(); g.fillStyle = C.sun; g.fillRect(x - 9, y - 28, 18, 28); }
+function school(g, x, y) { g.fillStyle = '#c94f3d'; g.fillRect(x - 40, y - 64, 80, 64); g.fillStyle = C.card; for (const dx of [-24, 0, 24]) g.fillRect(x + dx - 7, y - 50, 14, 16); g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y - 64); g.lineTo(x, y - 100); g.stroke(); g.fillStyle = C.sun; g.fillRect(x, y - 100, 28, 16); }
+
+const scenes = [
+{ en: 'Position and displacement', zh: '位置與位移', dur: 24, cues: [
+  [0, 'Where is the car? First we pick a starting point, the reference point: 0 meters.', '車子在哪裡？先選一個起點，叫做參考點：0 公尺。'],
+  [6, 'The car drives to 30 meters. Its position changed by +30 meters. That change is the displacement.', '車子開到 30 公尺，位置改變了 +30 公尺，這個改變量叫做位移。'],
+  [13, 'Now it drives back home. In total it traveled 60 meters...', '現在它開回家，總共走了 60 公尺……'],
+  [19, '...but it ended where it started, so the displacement for the whole trip is 0.', '……可是回到起點，所以整趟的位移是 0。']],
+  draw(g, t) {
+    const px = track(g, 30, 400, 5); house(g, px(0) - 70, 398); school(g, px(30) + 70, 398);
+    let x = 0; if (t >= 6 && t < 13) x = 30 * ss(seg(t, 6.5, 11.5)); else if (t >= 13) x = 30 * (1 - ss(seg(t, 13.5, 18.5)));
+    fade(g, seg(t, 1, 2), () => { g.strokeStyle = C.teal; g.lineWidth = 4; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(px(0), 470); g.lineTo(px(0), 200); g.stroke(); g.setLineDash([]); txt(g, 'reference point  參考點', px(0) + 12, 200, 26, C.teal, 'left', true); });
+    fade(g, seg(t, 11.5, 12.3) * (t < 13 ? 1 : 1 - seg(t, 13, 14)), () => { arrow(g, px(0), 280, px(30), 280, C.hot, 7); txt(g, 'displacement 位移 = +30 m', (px(0) + px(30)) / 2, 262, 28, C.hot, 'center', true); });
+    fade(g, seg(t, 19, 20), () => { box(g, 560, 140, 560, 110, C.card); txt(g, 'distance 路程 = 60 m', 840, 185, 32, C.ink, 'center', true); txt(g, 'displacement 位移 = 0 m', 840, 230, 32, C.hot, 'center', true); });
+    car(g, px(x), 400, 1.1);
+  } },
+{ en: 'Speed and velocity', zh: '速率與速度', dur: 24, cues: [
+  [0, 'This car moves 20 meters in 5 seconds. Watch the clock.', '這台車 5 秒內走了 20 公尺，看時鐘。'],
+  [8, 'Speed is distance divided by time: 20 divided by 5 is 4 meters per second.', '速率＝距離÷時間：20÷5＝每秒 4 公尺。'],
+  [15, 'Velocity is speed plus a direction: 4 meters per second to the right.', '速度是速率再加上方向：向右每秒 4 公尺。'],
+  [19, 'If it drove to the left, we would write minus 4 meters per second.', '如果往左開，就寫成 -4 m/s。']],
+  draw(g, t) {
+    const px = track(g, 30, 420, 5); const s = cl(t - 1, 0, 5); const x = 4 * s;
+    clock(g, 1080, 110, s);
+    txt(g, 'distance 距離 = ' + x.toFixed(1) + ' m', 140, 140, 30, C.ink, 'left', true);
+    fade(g, seg(t, 8, 9), () => { box(g, 140, 180, 700, 90, C.card); txt(g, 'speed 速率 = 20 m ÷ 5 s = 4 m/s', 490, 238, 36, C.hot, 'center', true); });
+    fade(g, seg(t, 15, 16), () => { arrow(g, px(20) + 60, 320, px(20) + 220, 320, C.teal, 8); txt(g, 'velocity 速度 = +4 m/s →', px(20) - 10, 305, 28, C.teal, 'right', true); });
+    fade(g, seg(t, 19, 20), () => { arrow(g, px(8), 520, px(8) - 160, 520, C.soft, 8); txt(g, '-4 m/s ← (to the left 向左)', px(8) + 20, 530, 28, C.soft, 'left', true); });
+    car(g, px(x), 420, 1.1);
+  } },
+{ en: 'Constant velocity and ticker tape', zh: '等速度運動與打點紙帶', dur: 22, cues: [
+  [0, 'A ticker timer drops one dot every second. When the velocity stays the same...', '打點計時器每秒打一個點。當速度保持不變……'],
+  [8.5, '...the car covers the same distance each second, so the dots are evenly spaced.', '……每秒走的距離一樣，所以點的間隔一樣寬。'],
+  [15, 'Speeding up? The gaps grow. Slowing down? The gaps shrink.', '加速時間隔變大，減速時間隔變小。']],
+  draw(g, t) {
+    const px = track(g, 30, 250, 5, 280, 1180); const s = cl(t - 0.5, 0, 8); const x = 3 * s;
+    const xs = []; for (let k = 0; k <= Math.floor(s); k++) xs.push(3 * k);
+    txt(g, 'steady 等速', 30, 352, 24, C.ink, 'left', true); dots(g, px, xs, 345);
+    fade(g, seg(t, 8.5, 9.5), () => { for (let k = 0; k < 8; k++) txt(g, '3 m', (px(3 * k) + px(3 * k + 3)) / 2, 390, 20, C.teal, 'center', true); });
+    fade(g, seg(t, 15, 16), () => {
+      txt(g, 'speeding up 加速', 30, 447, 24, C.ink, 'left', true); dots(g, px, [0, 0.5, 2, 4.5, 8, 12.5, 18, 24.5], 440);
+      txt(g, 'slowing down 減速', 30, 517, 24, C.ink, 'left', true); dots(g, px, [0, 5.6, 10.5, 14.6, 18, 20.6, 22.5, 23.6, 24], 510, C.teal);
+    });
+    car(g, px(x), 250, 1);
+    txt(g, 't = ' + s.toFixed(1) + ' s', 1240, 120, 30, C.ink, 'right', true);
+  } },
+{ en: 'The x–t graph', zh: 'x–t 圖（位置–時間圖）', dur: 26, cues: [
+  [0, "Let's plot the car's position against time. This is called an x–t graph.", '把車子的位置對時間畫出來，這叫做 x–t 圖。'],
+  [9, 'Constant velocity makes a straight line. A steeper line means a faster car.', '等速度是一條斜直線，線越陡，車子越快。'],
+  [16, 'A car that speeds up makes a line that curves upward, getting steeper and steeper.', '加速的車子，線會往上彎，越來越陡。']],
+  draw(g, t) {
+    const px = track(g, 40, 150, 10, 200, 1100);
+    const A = axes(g, 200, 540, 640, 300, 8, 40, 1, 10, 't (s)', 'x (m)');
+    const s = cl(t - 1, 0, 8);
+    plot(g, u => 3 * u, 0, s, A, C.hot);
+    g.fillStyle = C.hot; g.beginPath(); g.arc(A.X(s), A.Y(3 * s), 9, 0, Math.PI * 2); g.fill();
+    fade(g, seg(t, 9, 10), () => { txt(g, '3 m/s  constant 等速', 880, 380, 24, C.hot, 'left', true); });
+    const f = seg(t, 10, 14) * 8;
+    fade(g, seg(t, 10, 10.5), () => { plot(g, u => 5 * u, 0, f, A, C.soft, 4); txt(g, '5 m/s  faster 較快', 880, 290, 24, C.soft, 'left', true); });
+    const c = seg(t, 16.5, 23.5) * 8;
+    fade(g, seg(t, 16, 16.5), () => { plot(g, u => 0.5 * u * u, 0, c, A, C.teal, 6); txt(g, 'speeding up 加速', 880, 470, 24, C.teal, 'left', true); car(g, px(0.5 * c * c), 150, 0.8, C.teal); });
+    car(g, px(3 * s), 150, 0.8);
+  } },
+{ en: 'Acceleration and the v–t graph', zh: '加速度與 v–t 圖', dur: 28, cues: [
+  [0, 'Acceleration is how much the velocity changes every second.', '加速度就是速度每秒改變多少。'],
+  [8, 'From 0 to 10 meters per second in 5 seconds: a equals 10 divided by 5, which is 2 meters per second squared.', '5 秒內從 0 加到 10 m/s：a＝10÷5＝2 m/s²。'],
+  [16, 'On a v–t graph, steady acceleration is a straight rising line.', '在 v–t 圖上，固定的加速度是一條往上的斜直線。'],
+  [22, 'The area under the line is the distance: one half times 5 times 10 equals 25 meters.', '線底下的面積就是走的距離：½×5×10＝25 公尺。']],
+  draw(g, t) {
+    const s = cl(t - 1, 0, 5), v = 2 * s, cx = 300, cy = 290, R = 140, a0 = Math.PI * 0.75;
+    g.fillStyle = C.card; g.strokeStyle = C.ink; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill(); g.stroke();
+    for (let k = 0; k <= 12; k += 2) { const a = a0 + 1.5 * Math.PI * k / 12; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + (R - 8) * Math.cos(a), cy + (R - 8) * Math.sin(a)); g.lineTo(cx + (R - 26) * Math.cos(a), cy + (R - 26) * Math.sin(a)); g.stroke(); txt(g, String(k), cx + (R - 50) * Math.cos(a), cy + (R - 50) * Math.sin(a) + 8, 22, C.ink, 'center'); }
+    const an = a0 + 1.5 * Math.PI * v / 12; g.strokeStyle = C.hot; g.lineWidth = 7; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + (R - 30) * Math.cos(an), cy + (R - 30) * Math.sin(an)); g.stroke();
+    txt(g, 'v = ' + v.toFixed(1) + ' m/s', cx, cy + R + 50, 32, C.hot, 'center', true);
+    txt(g, 't = ' + s.toFixed(1) + ' s', cx, cy + R + 95, 30, C.ink, 'center', true);
+    fade(g, seg(t, 8, 9), () => { box(g, 560, 70, 680, 100, C.card); txt(g, 'a = Δv ÷ Δt = 10 ÷ 5 = 2 m/s²', 900, 134, 36, C.hot, 'center', true); });
+    if (t >= 16) {
+      const A = axes(g, 640, 530, 520, 280, 5, 10, 1, 2, 't (s)', 'v (m/s)');
+      const p = seg(t, 16.5, 21) * 5;
+      fade(g, seg(t, 22, 23), () => { g.fillStyle = 'rgba(19,122,122,.25)'; g.beginPath(); g.moveTo(A.X(0), A.Y(0)); g.lineTo(A.X(5), A.Y(10)); g.lineTo(A.X(5), A.Y(0)); g.closePath(); g.fill(); txt(g, 'area 面積 = ½ × 5 × 10 = 25 m', 1150, 505, 24, C.teal, 'right', true); });
+      plot(g, u => 2 * u, 0, p, A, C.hot);
+    }
+  } },
+{ en: 'Everyday example: a red light', zh: '生活例子：紅燈煞車', dur: 24, cues: [
+  [0, 'A car moving at 12 meters per second sees a red light and brakes. It stops in 4 seconds.', '一台車以每秒 12 公尺前進，看到紅燈煞車，4 秒後停下。'],
+  [8, 'Its acceleration is 0 minus 12, divided by 4: minus 3 meters per second squared. The minus sign means slowing down.', '加速度＝(0-12)÷4＝-3 m/s²，負號表示在減速。'],
+  [15, 'Look: the dots get closer together. Next time you ride in a car, watch how the speed changes!', '你看，點越來越靠近。下次坐車時，觀察速度怎麼變化！']],
+  draw(g, t) {
+    const px = track(g, 30, 300, 5); const s = cl(t - 1, 0, 4); const x = 12 * s - 1.5 * s * s, v = 12 - 3 * s;
+    const lx = px(27.5); g.fillStyle = C.ink; g.fillRect(lx - 4, 120, 8, 180); box(g, lx - 30, 40, 60, 130, '#333', C.ink);
+    for (const [i, col] of [[0, '#ff3b30'], [1, '#555'], [2, '#555']]) { g.fillStyle = col; g.beginPath(); g.arc(lx, 70 + i * 40, 15, 0, Math.PI * 2); g.fill(); }
+    const xs = []; for (let k = 0; k <= Math.floor(s + 1e-9); k++) xs.push(12 * k - 1.5 * k * k);
+    dots(g, px, xs, 400);
+    fade(g, seg(t, 15, 16), () => { const ps = [0, 10.5, 18, 22.5, 24]; for (let k = 0; k < 4; k++) txt(g, (ps[k + 1] - ps[k]) + ' m', (px(ps[k]) + px(ps[k + 1])) / 2, 448, 22, C.teal, 'center', true); });
+    txt(g, 'v = ' + v.toFixed(1) + ' m/s', 140, 120, 32, C.hot, 'left', true); txt(g, 't = ' + s.toFixed(1) + ' s', 140, 165, 30, C.ink, 'left', true);
+    fade(g, seg(t, 8, 9), () => { box(g, 140, 470, 900, 86, C.card); txt(g, 'a = (0 - 12) ÷ 4 = -3 m/s²   minus = slowing down 負號＝減速', 590, 524, 28, C.hot, 'center', true); });
+    car(g, px(x), 300, 1.05);
+  } }];
+
+function wrap(g, s, max) {
+  const words = /[\u3000-\u9fff\uff00-\uffef]/.test(s) ? s.split('') : s.split(/(?<= )/);
+  const lines = []; let cur = '';
+  for (const w of words) { if (g.measureText(cur + w).width > max && cur) { lines.push(cur.trim()); cur = w; } else cur += w; }
+  if (cur.trim()) lines.push(cur.trim()); return lines;
+}
+function cueAt(sc, t) { let i = 0; for (let k = 0; k < sc.cues.length; k++) if (t >= sc.cues[k][0]) i = k; return i; }
+function subtitles(g, sc, t, mode) {
+  if (mode === 'off') return;
+  const c = sc.cues[cueAt(sc, t)];
+  g.fillStyle = C.ink; g.fillRect(0, STAGE, W, SUB);
+  const parts = mode === 'both' ? [[c[1], 25, '#ffffff'], [c[2], 25, C.sun]] : mode === 'zh' ? [[c[2], 32, '#ffffff']] : [[c[1], 32, '#ffffff']];
+  let lines = []; for (const [s, size, col] of parts) { g.font = size + 'px ' + FONT; for (const l of wrap(g, s, W - 120)) lines.push([l, size, col]); }
+  const lh = l => l[1] * 1.3, total = lines.reduce((a, l) => a + lh(l), 0); let y = STAGE + (SUB - total) / 2 + lines[0][1];
+  for (const l of lines) { txt(g, l[0], W / 2, y, l[1], l[2], 'center'); y += lh(l); }
+}
+function drawFrame(g, i, t, mode) {
+  const sc = scenes[i];
+  g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+  g.save(); g.beginPath(); g.rect(0, 0, W, STAGE); g.clip();
+  txt(g, (i + 1) + '/' + scenes.length + '  ' + sc.en + '  ' + sc.zh, 36, 52, 30, C.ink, 'left', true);
+  sc.draw(g, t);
+  g.restore();
+  subtitles(g, sc, t, mode);
+}
+const total = scenes.reduce((a, s) => a + s.dur, 0);
+const L = { W, H, SUB, STAGE, C, scenes, drawFrame, cueAt, total };
+if (typeof module !== 'undefined' && module.exports) module.exports = L; else root.LESSON = L;
+})(this);
+
+window.TIMELINE={"segs": [{"s": 0, "c": 0, "rs": 0.0, "re": 6.0, "ds": 0, "de": 6, "v": 0.35}, {"s": 0, "c": 1, "rs": 6.0, "re": 13.606, "ds": 6, "de": 13, "v": 6.35}, {"s": 0, "c": 2, "rs": 13.606, "re": 19.606, "ds": 13, "de": 19, "v": 13.956}, {"s": 0, "c": 3, "rs": 19.606, "re": 24.664, "ds": 19, "de": 24, "v": 19.956}, {"s": 1, "c": 0, "rs": 24.664, "re": 32.664, "ds": 0, "de": 8, "v": 25.014}, {"s": 1, "c": 1, "rs": 32.664, "re": 39.664, "ds": 8, "de": 15, "v": 33.014}, {"s": 1, "c": 2, "rs": 39.664, "re": 44.722, "ds": 15, "de": 19, "v": 40.014}, {"s": 1, "c": 3, "rs": 44.722, "re": 49.722, "ds": 19, "de": 24, "v": 45.072}, {"s": 2, "c": 0, "rs": 49.722, "re": 58.222, "ds": 0, "de": 8.5, "v": 50.072}, {"s": 2, "c": 1, "rs": 58.222, "re": 64.722, "ds": 8.5, "de": 15, "v": 58.572}, {"s": 2, "c": 2, "rs": 64.722, "re": 71.722, "ds": 15, "de": 22, "v": 65.072}, {"s": 3, "c": 0, "rs": 71.722, "re": 80.722, "ds": 0, "de": 9, "v": 72.072}, {"s": 3, "c": 1, "rs": 80.722, "re": 87.722, "ds": 9, "de": 16, "v": 81.072}, {"s": 3, "c": 2, "rs": 87.722, "re": 97.722, "ds": 16, "de": 26, "v": 88.072}, {"s": 4, "c": 0, "rs": 97.722, "re": 105.722, "ds": 0, "de": 8, "v": 98.072}, {"s": 4, "c": 1, "rs": 105.722, "re": 114.396, "ds": 8, "de": 16, "v": 106.072}, {"s": 4, "c": 2, "rs": 114.396, "re": 120.396, "ds": 16, "de": 22, "v": 114.746}, {"s": 4, "c": 3, "rs": 120.396, "re": 126.686, "ds": 22, "de": 28, "v": 120.746}, {"s": 5, "c": 0, "rs": 126.686, "re": 134.686, "ds": 0, "de": 8, "v": 127.036}, {"s": 5, "c": 1, "rs": 134.686, "re": 143.594, "ds": 8, "de": 15, "v": 135.036}, {"s": 5, "c": 2, "rs": 143.594, "re": 152.594, "ds": 15, "de": 24, "v": 143.944}], "total": 153.594, "sceneStart": [0.0, 24.664014, 49.722019, 71.722019, 97.722019, 126.68603300000001]};
+</script>
+<script>
+{
+const Lx=window.LESSON,S=Lx.scenes,TL=window.TIMELINE;
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+const $=id=>document.getElementById(id);const au=$('au');
+const st={cc:'en',cur:-1,narr:false};const synth=window.speechSynthesis;
+function speak(c){if(!st.narr||!synth||au.paused)return;try{synth.cancel();const zh=st.cc==='zh';const u=new SpeechSynthesisUtterance(zh?c[2]:c[1]);u.lang=zh?'zh-TW':'en-US';const v=synth.getVoices().find(v=>v.lang===u.lang)||synth.getVoices().find(v=>v.lang.slice(0,2)===u.lang.slice(0,2));if(v)u.voice=v;synth.speak(u)}catch(e){}}
+function at(T){const sg=TL.segs.find(s=>T>=s.rs&&T<s.re)||TL.segs[TL.segs.length-1];return {i:sg.s,c:sg.c,t:sg.ds+Math.min(Math.max(0,T-sg.rs),sg.de-sg.ds-0.001)};}
+function render(){
+ const T=au.currentTime||0,p=at(T);
+ Lx.drawFrame(g,p.i,p.t,st.cc);
+ $('prog').style.width=Math.min(100,T/TL.total*100)+'%';
+ if(p.i!==st.cur){st.cur=p.i;document.querySelectorAll('#chips button').forEach((b,j)=>b.setAttribute('aria-current',String(j===p.i)));}
+ const key=p.i+'-'+p.c;if(key!==st.key){st.key=key;const cue=S[p.i].cues[p.c];$('live').textContent=st.cc==='off'?'':(st.cc==='zh'?cue[2]:cue[1]);speak(cue);}
+}
+function loop(){render();if(!au.paused)requestAnimationFrame(loop);}
+function seek(i){i=Math.max(0,Math.min(S.length-1,i));au.currentTime=TL.sceneStart[i];render();}
+function chips(){$('chips').innerHTML=S.map((s,k)=>`<button id="sc-${k}">${k+1}. ${s.en}<br>${s.zh}</button>`).join('');S.forEach((s,k)=>$('sc-'+k).onclick=()=>seek(k));}
+function setCC(m){st.cc=m;st.key='';for(const k of['en','zh','both','off'])$('cc-'+k).setAttribute('aria-pressed',String(k===m));render();}
+$('play').onclick=()=>{if(au.paused){if(au.ended||au.currentTime>=TL.total-0.05)au.currentTime=0;au.play().catch(()=>{$('play').textContent='▶ Play (tap again)'});}else au.pause();};
+au.addEventListener('play',()=>{$('play').textContent='⏸ Pause';requestAnimationFrame(loop)});
+au.addEventListener('pause',()=>{if(synth)synth.cancel();$('play').textContent='▶ Play';render()});
+au.addEventListener('ended',()=>{$('play').textContent='↺ Replay';render()});
+au.addEventListener('seeked',render);au.addEventListener('loadedmetadata',render);
+$('prev').onclick=()=>{const p=at(au.currentTime);seek(au.currentTime-TL.sceneStart[p.i]>2?p.i:p.i-1)};
+$('next').onclick=()=>seek(at(au.currentTime).i+1);
+for(const k of['en','zh','both','off'])$('cc-'+k).onclick=()=>setCC(k);
+$('narr').onclick=()=>{st.narr=!st.narr;$('narr').setAttribute('aria-pressed',String(st.narr));$('narr').textContent=st.narr?'🗣 Read aloud: on':'🗣 Read aloud: off';if(!synth){$('narr').textContent='Read aloud not available';st.narr=false;return}if(st.narr){try{synth.speak(new SpeechSynthesisUtterance(' '))}catch(e){}st.key=''}else synth.cancel();};
+$('snd').onclick=()=>{au.muted=!au.muted;$('snd').setAttribute('aria-pressed',String(!au.muted));$('snd').textContent=au.muted?'🔇 Sound off':'🔊 Sound on'};
+addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+function start(d){if(d&&d.cc)st.cc=d.cc;chips();setCC(st.cc);if(d&&typeof d.T==='number'){try{au.currentTime=d.T}catch(e){}}render();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);}
+window.claude?.hot?.snapshot?.(()=>({cc:st.cc,T:au.currentTime||0}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
