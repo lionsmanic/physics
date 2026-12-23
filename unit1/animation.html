@@ -33,6 +33,12 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .note{font-size:15px;color:var(--soft);margin:12px 0 0}
 a{color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.after{margin-top:14px;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:14px 16px}
+a.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 17px "Noto Sans TC","Fredoka",sans-serif;text-decoration:none}
+a.btn.hot{background:var(--hot);color:#fff;border-color:var(--ink)}
+#vnote{color:var(--ink);font-weight:700}
+.embed body{background:transparent}.embed .wrap{padding:4px 2px}.embed h1,.embed .sub,.embed .hide-embed{display:none}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -52,13 +58,15 @@ a{color:inherit}
   <div class="grp" role="group" aria-label="Subtitles"><span>CC</span>
    <button id="cc-en" aria-pressed="true">EN</button><button id="cc-zh" aria-pressed="false">中文</button><button id="cc-both" aria-pressed="false">Both 雙語</button><button id="cc-off" aria-pressed="false">Off</button>
   </div>
-  <button id="snd" aria-pressed="true">🔊 Sound on</button>
-  <button id="narr" aria-pressed="false">🗣 Read aloud: off</button>
+  <button id="snd" aria-pressed="true">🔊 Music on 配樂開</button>
+  <button id="narr" aria-pressed="true">🗣 Narration: on 旁白：開</button>
  </div>
  <div class="chips" id="chips"></div>
- <p class="note">The music and sound effects were made for this lesson. Turn on Read aloud to hear the subtitles in your device's own voice; how it sounds depends on the phone or computer. 配樂與音效是為這支動畫原創的；打開 Read aloud 會用裝置內建語音念字幕，聲音依裝置而定。</p>
- <audio id="au" src="soundtrack.mp3" preload="auto"></audio>
- <p class="note">Level 1 → Level 2 → Level 3: watch in order, one level per session. 建議依序觀看，一次上課看一層。 Try it yourself next: <a href="lab.html">Straight-line motion lab 直線運動實驗室</a></p>
+ <p class="note" id="vnote" role="status" hidden></p>
+ <p class="note hide-embed">Narration is read aloud live by your phone or computer’s own voice, in English, or in Chinese when the subtitles are set to 中文; the picture waits for each sentence to finish. How the voice sounds depends on the device. The music and sound effects were made for this lesson. 旁白由你的手機或電腦內建語音即時朗讀，字幕選「中文」時改念中文，畫面會等每句念完再往下；聲音依裝置而定。配樂與音效是為這支動畫原創的。</p>
+ <audio id="au" src="soundtrack.mp3" preload="metadata"></audio>
+ <div class="after" id="after" hidden><b>Nice watching! 看完了！</b><div class="ctrl" style="margin-top:8px"><a class="btn hot" id="t-link" href="tutor.html#level-1" target="_top">Tutor time →</a><a class="btn" id="n-link" href="#" hidden>Next level</a></div><p class="note" style="margin-top:8px">Next, Coach Dot helps you build a mindmap and read the notes. 接下來，小點老師帶你做心智圖、讀講義。</p></div>
+ <p class="note hide-embed">Level 1 → Level 2 → Level 3: watch in order, one level per session, and do <a id="t-top" href="tutor.html#level-1" target="_top">Tutor time 家教時間</a> after each level. 建議依序觀看，一次上課看一層，看完做家教時間。 Try it yourself next: <a href="lab.html" target="_top">Straight-line motion lab 直線運動實驗室</a></p>
 </div>
 <script>
 (function (root) {
@@ -432,37 +440,75 @@ window.TIMELINES=[{"segs": [{"s": 0, "c": 0, "rs": 0.0, "re": 6.0, "ds": 0, "de"
 <script>
 {
 const Lx=window.LESSON,TLS=window.TIMELINES,SRC=['soundtrack.mp3','soundtrack-2.mp3','soundtrack-3.mp3'];
+const EMBED=/[?&]embed=1/.test(location.search);
+if(EMBED)document.documentElement.classList.add('embed');
 const cv=document.getElementById('cv'),g=cv.getContext('2d');
 const $=id=>document.getElementById(id);const au=$('au');
-const st={cc:'en',cur:-1,narr:false,lv:0};const synth=window.speechSynthesis;
+const synth=window.speechSynthesis||null;
+const st={cc:'en',cur:-1,narr:!!synth,lv:0,key:'',speaking:false,hold:null,quiet:false,utt:null,timer:0,noVoice:false};
 const S=()=>Lx.LEVELS[st.lv].scenes,TL=()=>TLS[st.lv];
-function speak(c){if(!st.narr||!synth||au.paused)return;try{synth.cancel();const zh=st.cc==='zh';const u=new SpeechSynthesisUtterance(zh?c[2]:c[1]);u.lang=zh?'zh-TW':'en-US';const v=synth.getVoices().find(v=>v.lang===u.lang)||synth.getVoices().find(v=>v.lang.slice(0,2)===u.lang.slice(0,2));if(v)u.voice=v;synth.speak(u)}catch(e){}}
-function at(T){const sg=TL().segs.find(s=>T>=s.rs&&T<s.re)||TL().segs[TL().segs.length-1];return {i:sg.s,c:sg.c,t:sg.ds+Math.min(Math.max(0,T-sg.rs),sg.de-sg.ds-0.001)};}
+function vlang(){return st.cc==='zh'?'zh-TW':'en-US'}
+function pickVoice(l){if(!synth)return null;const vs=synth.getVoices()||[];return vs.find(v=>v.lang.replace('_','-')===l)||vs.find(v=>v.lang.slice(0,2)===l.slice(0,2))||null}
+function voiceNote(){const n=$('vnote');if(!n)return;if(!synth){n.hidden=false;n.textContent='This browser cannot read aloud, so please follow the subtitles. 這個瀏覽器不能朗讀，請看字幕。';return}
+ const vs=synth.getVoices()||[];const miss=st.narr&&vs.length>0&&!pickVoice(vlang());st.noVoice=miss;n.hidden=!miss;if(miss)n.textContent=st.cc==='zh'?'這台裝置沒有中文語音，旁白可能是別的語言或沒有聲音，請看字幕。':'This device has no English voice, so the narration may be silent. Please follow the subtitles.';}
+/* speak one cue; the timeline waits for the sentence to finish before moving on */
+function speak(c){
+ if(!st.narr||!synth)return;
+ try{clearTimeout(st.timer);synth.cancel();const zh=st.cc==='zh';const text=zh?c[2]:c[1];
+  const u=new SpeechSynthesisUtterance(text);u.lang=vlang();const v=pickVoice(u.lang);if(v)u.voice=v;u.rate=zh?1:0.98;
+  const fin=()=>{if(st.utt!==u)return;clearTimeout(st.timer);st.speaking=false;st.utt=null;release();};
+  u.onend=fin;u.onerror=fin;st.utt=u;st.speaking=true;synth.speak(u);
+  /* safety net: some browsers never fire onend */
+  st.timer=setTimeout(fin,(zh?320:85)*text.length+2500);
+ }catch(e){st.speaking=false}
+}
+function hold(seg){ /* stop at the end of the current sentence until the voice finishes */
+ st.hold={T:seg.rs};st.quiet=true;au.pause();st.quiet=false;try{au.currentTime=Math.max(0,seg.rs-0.04)}catch(e){}
+}
+function release(){if(!st.hold)return;const T=st.hold.T;st.hold=null;try{au.currentTime=T+0.001}catch(e){}st.key='';au.play().catch(()=>{});}
+function at(T){const sg=TL().segs.find(s=>T>=s.rs&&T<s.re)||TL().segs[TL().segs.length-1];return {i:sg.s,c:sg.c,sg,t:sg.ds+Math.min(Math.max(0,T-sg.rs),sg.de-sg.ds-0.001)};}
 function render(){
- const T=au.currentTime||0,p=at(T);
+ const T=au.currentTime||0;let p=at(T);
+ const key=st.lv+'-'+p.i+'-'+p.c;
+ if(key!==st.key&&!au.paused&&st.narr&&st.speaking&&st.key&&!st.noVoice){hold(p.sg);p=at(au.currentTime||0);}
+ else if(key!==st.key){st.key=key;const cue=S()[p.i].cues[p.c];$('live').textContent=st.cc==='off'?'':(st.cc==='zh'?cue[2]:cue[1]);if(!au.paused)speak(cue);}
  Lx.drawFrame(g,p.i,p.t,st.cc,st.lv);
  $('prog').style.width=Math.min(100,T/TL().total*100)+'%';
  if(p.i!==st.cur){st.cur=p.i;document.querySelectorAll('#chips button').forEach((b,j)=>b.setAttribute('aria-current',String(j===p.i)));}
- const key=st.lv+'-'+p.i+'-'+p.c;if(key!==st.key){st.key=key;const cue=S()[p.i].cues[p.c];$('live').textContent=st.cc==='off'?'':(st.cc==='zh'?cue[2]:cue[1]);speak(cue);}
 }
 function loop(){render();if(!au.paused)requestAnimationFrame(loop);}
-function seek(i){i=Math.max(0,Math.min(S().length-1,i));au.currentTime=TL().sceneStart[i];render();}
+function stopVoice(){st.hold=null;clearTimeout(st.timer);st.speaking=false;st.utt=null;if(synth)synth.cancel();}
+function seek(i){i=Math.max(0,Math.min(S().length-1,i));stopVoice();au.currentTime=TL().sceneStart[i];st.key='';render();}
 function chips(){$('chips').innerHTML=S().map((s,k)=>`<button id="sc-${k}">${k+1}. ${s.en}<br>${s.zh}</button>`).join('');S().forEach((s,k)=>$('sc-'+k).onclick=()=>seek(k));st.cur=-1;}
-function setCC(m){st.cc=m;st.key='';for(const k of['en','zh','both','off'])$('cc-'+k).setAttribute('aria-pressed',String(k===m));render();}
-function setLv(n,T){n=Math.max(0,Math.min(2,n|0));const was=!au.paused;au.pause();st.lv=n;st.key='';for(let k=0;k<3;k++)$('lv-'+k).setAttribute('aria-pressed',String(k===n));au.src=SRC[n];au.load();chips();if(typeof T==='number'){au.addEventListener('loadedmetadata',()=>{try{au.currentTime=T}catch(e){}render()},{once:true});}render();try{history.replaceState(null,'','#level-'+(n+1))}catch(e){}}
-$('play').onclick=()=>{if(au.paused){if(au.ended||au.currentTime>=TL().total-0.05)au.currentTime=0;au.play().catch(()=>{$('play').textContent='▶ Play (tap again)'});}else au.pause();};
+function setCC(m){st.cc=m;st.key='';stopVoice();for(const k of['en','zh','both','off'])$('cc-'+k).setAttribute('aria-pressed',String(k===m));voiceNote();render();}
+function nextBox(){const n=st.lv+1;$('after').hidden=false;$('t-link').href='tutor.html#level-'+n;$('t-link').textContent='Tutor time: Level '+n+' mindmap and reading → 家教時間';const nx=$('n-link');if(n<3){nx.hidden=false;nx.textContent='Level '+(n+1)+' animation → 第 '+(n+1)+' 層動畫';nx.onclick=e=>{e.preventDefault();setLv(n);$('after').hidden=true;}}else nx.hidden=true;}
+function setLv(n,T){n=Math.max(0,Math.min(2,n|0));stopVoice();st.quiet=true;au.pause();st.quiet=false;st.lv=n;st.key='';$('after').hidden=true;for(let k=0;k<3;k++)$('lv-'+k).setAttribute('aria-pressed',String(k===n));au.src=SRC[n];au.load();chips();$('t-top').href='tutor.html#level-'+(n+1);if(typeof T==='number'){au.addEventListener('loadedmetadata',()=>{try{au.currentTime=T}catch(e){}render()},{once:true});}render();try{history.replaceState(null,'',location.search+'#level-'+(n+1))}catch(e){}}
+function narrLabel(){$('narr').setAttribute('aria-pressed',String(st.narr));$('narr').textContent=!synth?'🗣 Narration not available 無法朗讀':(st.narr?'🗣 Narration: on 旁白：開':'🗣 Narration: off 旁白：關');}
+$('play').onclick=()=>{
+ if(au.paused&&!st.hold){
+  if(au.ended||au.currentTime>=TL().total-0.05){au.currentTime=0;st.key='';}
+  $('after').hidden=true;
+  /* iPhone and iPad only allow speech that starts from a tap: unlock it here */
+  if(st.narr&&synth){try{synth.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(e){}st.key='';}
+  au.play().catch(()=>{$('play').textContent='▶ Play (tap again)'});
+ }else{stopVoice();au.pause();$('play').textContent='▶ Play';}
+};
 au.addEventListener('play',()=>{$('play').textContent='⏸ Pause';requestAnimationFrame(loop)});
-au.addEventListener('pause',()=>{if(synth)synth.cancel();$('play').textContent='▶ Play';render()});
-au.addEventListener('ended',()=>{$('play').textContent='↺ Replay';render()});
+au.addEventListener('pause',()=>{if(st.quiet||st.hold)return;stopVoice();$('play').textContent='▶ Play';render()});
+au.addEventListener('ended',()=>{if(st.speaking){st.hold={T:TL().total-0.05};return}$('play').textContent='↺ Replay';render();nextBox();});
 au.addEventListener('seeked',render);au.addEventListener('loadedmetadata',render);
 $('prev').onclick=()=>{const p=at(au.currentTime);seek(au.currentTime-TL().sceneStart[p.i]>2?p.i:p.i-1)};
 $('next').onclick=()=>seek(at(au.currentTime).i+1);
 for(const k of['en','zh','both','off'])$('cc-'+k).onclick=()=>setCC(k);
 for(let k=0;k<3;k++)$('lv-'+k).onclick=()=>setLv(k);
-$('narr').onclick=()=>{st.narr=!st.narr;$('narr').setAttribute('aria-pressed',String(st.narr));$('narr').textContent=st.narr?'🗣 Read aloud: on':'🗣 Read aloud: off';if(!synth){$('narr').textContent='Read aloud not available';st.narr=false;return}if(st.narr){try{synth.speak(new SpeechSynthesisUtterance(' '))}catch(e){}st.key=''}else synth.cancel();};
-$('snd').onclick=()=>{au.muted=!au.muted;$('snd').setAttribute('aria-pressed',String(!au.muted));$('snd').textContent=au.muted?'🔇 Sound off':'🔊 Sound on'};
+$('narr').onclick=()=>{if(!synth){narrLabel();return}st.narr=!st.narr;narrLabel();if(st.narr){try{synth.speak(new SpeechSynthesisUtterance(' '))}catch(e){}st.key=''}else{const h=st.hold;stopVoice();if(h){try{au.currentTime=h.T+0.001}catch(e){}au.play().catch(()=>{})}}voiceNote();};
+$('snd').onclick=()=>{au.muted=!au.muted;$('snd').setAttribute('aria-pressed',String(!au.muted));$('snd').textContent=au.muted?'🔇 Music off 配樂關':'🔊 Music on 配樂開'};
+if(synth&&'onvoiceschanged' in synth)synth.addEventListener('voiceschanged',voiceNote);
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
-function start(d){if(d&&d.cc)st.cc=d.cc;const m=/level-(\d)/.exec(location.hash||'');const lv=d&&typeof d.lv==='number'?d.lv:(m?+m[1]-1:0);setLv(lv,d&&typeof d.T==='number'?d.T:undefined);setCC(st.cc);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);}
+/* tell a parent page how tall we are, so the unit page can embed the player */
+function postH(){if(EMBED&&parent!==window){try{parent.postMessage({pahHeight:document.documentElement.scrollHeight},'*')}catch(e){}}}
+if(EMBED){new ResizeObserver(postH).observe(document.body);addEventListener('load',postH);}
+function start(d){if(d&&d.cc)st.cc=d.cc;const m=/level-(\d)/.exec(location.hash||'');const lv=d&&typeof d.lv==='number'?d.lv:(m?+m[1]-1:0);narrLabel();setLv(lv,d&&typeof d.T==='number'?d.T:undefined);setCC(st.cc);voiceNote();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{render();postH()});}
 window.claude?.hot?.snapshot?.(()=>({cc:st.cc,lv:st.lv,T:au.currentTime||0}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
