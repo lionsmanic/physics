@@ -37,6 +37,8 @@ a{color:inherit}
 a.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 17px "Noto Sans TC","Fredoka",sans-serif;text-decoration:none}
 a.btn.hot{background:var(--hot);color:#fff;border-color:var(--ink)}
 #vnote{color:var(--ink);font-weight:700}
+.vsel{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap}.vsel select{font:600 16px "Noto Sans TC",sans-serif;min-height:44px;max-width:100%;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+#retry{margin-top:8px}.tips summary{cursor:pointer;font-weight:700;color:var(--ink)}#dbg{font:12px/1.4 monospace;background:#000;color:#9f9;padding:8px;border-radius:8px;max-height:220px;overflow:auto;white-space:pre-wrap}
 .embed body{background:transparent}.embed .wrap{padding:4px 2px}.embed h1,.embed .sub,.embed .hide-embed{display:none}
 [hidden]{display:none!important}
 </style>
@@ -62,7 +64,10 @@ a.btn.hot{background:var(--hot);color:#fff;border-color:var(--ink)}
   <button id="narr" aria-pressed="true">🗣 Narration: on 旁白：開</button>
  </div>
  <div class="chips" id="chips"></div>
- <p class="note" id="vnote" role="status" hidden></p>
+ <div class="ctrl" id="vrow" hidden><label class="vsel">🗣 Voice 聲音 <select id="vsel" aria-label="Narration voice 旁白聲音"></select></label></div>
+ <p class="note" id="vnote" role="status" hidden></p><button id="retry" hidden>🗣 Try narration again 再試一次旁白</button>
+ <details class="note hide-embed tips"><summary>More natural voices on iPhone or iPad · 讓 iPhone／iPad 的旁白更自然</summary><p>Settings → Accessibility → Spoken Content → Voices → English, then download a <b>Premium</b> or <b>Enhanced</b> voice such as Ava or Zoe; for Chinese, download an Enhanced 中文（台灣）voice such as Mei-Jia. Then reopen this page and pick it in the Voice menu. The page always picks the best voice it finds.<br>設定 → 輔助使用 → 朗讀內容 → 聲音 → 英文，下載 Premium（高品質）或 Enhanced（增強）版的聲音，例如 Ava、Zoe；中文選「中文（台灣）」下載增強版，例如美佳。下載後重新打開這頁，在「Voice 聲音」選單選它。頁面會自動挑裝置上最自然的聲音。</p></details>
+ <pre id="dbg" hidden></pre>
  <p class="note hide-embed">Narration is read aloud live by your phone or computer’s own voice, in English, or in Chinese when the subtitles are set to 中文; the picture waits for each sentence to finish. How the voice sounds depends on the device. The music and sound effects were made for this lesson. 旁白由你的手機或電腦內建語音即時朗讀，字幕選「中文」時改念中文，畫面會等每句念完再往下；聲音依裝置而定。配樂與音效是為這支動畫原創的。</p>
  <audio id="au" src="soundtrack.mp3" preload="auto" playsinline></audio>
  <div class="after" id="after" hidden><b>Nice watching! 看完了！</b><div class="ctrl" style="margin-top:8px"><a class="btn hot" id="t-link" href="tutor.html#level-1" target="_top">Tutor time →</a><a class="btn" id="n-link" href="#" hidden>Next level</a></div><p class="note" style="margin-top:8px">Next, Coach Dot helps you build a mindmap and read the notes. 接下來，小點老師帶你做心智圖、讀講義。</p></div>
@@ -446,6 +451,8 @@ const cv=document.getElementById('cv'),g=cv.getContext('2d');
 const $=id=>document.getElementById(id);const au=$('au');
 const synth=window.speechSynthesis||null;
 const now=()=>performance.now();
+const DBG=/[?&]debug=1/.test(location.search);
+function dbg(m){if(!DBG)return;const el=document.getElementById('dbg');if(!el)return;el.hidden=false;el.textContent=((performance.now()/1000).toFixed(1)+'s '+m+'\n'+el.textContent).slice(0,3000);}
 /* The picture runs on its own clock. Music follows the clock; it never decides
    whether the lesson plays. On iPhone and iPad the device voice can pause the
    music, and a stalled download can too, so neither may stop the lesson. */
@@ -453,9 +460,21 @@ const clk={run:false,base:0,t0:0,get(){return this.run?this.base+(now()-this.t0)
 const st={cc:'en',cur:-1,narr:!!synth,lv:0,key:'',playing:false,hold:null,utt:null,uttAt:0,started:false,speaking:false,fails:0,noSpeech:!synth,lastTry:0,blob:{}};
 const S=()=>Lx.LEVELS[st.lv].scenes,TL=()=>TLS[st.lv];
 function vlang(){return st.cc==='zh'?'zh-TW':'en-US'}
-function pickVoice(l){if(!synth)return null;const vs=synth.getVoices()||[];return vs.find(v=>v.lang.replace('_','-')===l)||vs.find(v=>v.lang.slice(0,2)===l.slice(0,2))||null}
+/* Pick the most natural voice the device has: Premium and Enhanced voices first, then well-known clear voices; novelty voices last. */
+const GOOD={en:['Ava','Zoe','Samantha','Allison','Evan','Nathan','Joelle','Noelle','Susan','Tom','Serena','Daniel','Karen','Aria','Jenny','Guy','Google US English','Google UK English Female'],zh:['Mei-Jia','美佳','Meijia','Hsiao','曉','Yating','雅婷','Hanhan','Google 國語','Ting-Ting','婷婷','Sinji','Tingting']};
+const BAD=/compact|eloquence|novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|rocko|sandy|shelley|reed|flo\b|eddy/i;
+function vkey(){return st.cc==='zh'?'zh':'en'}
+function vscore(v,l){const vl=(v.lang||'').replace('_','-');let s=0;if(vl===l)s=40;else if(vl.slice(0,2)===l.slice(0,2))s=20;else return -1;const n=v.name||'';
+ if(/premium|高品質/i.test(n))s+=30;else if(/enhanced|增強|加強/i.test(n))s+=22;if(/natural|neural/i.test(n))s+=25;
+ GOOD[l.startsWith('zh')?'zh':'en'].forEach((g,i)=>{if(n.includes(g))s+=12-i*0.3});if(BAD.test(n))s-=35;if(v.localService===false&&!/natural|neural/i.test(n))s-=3;if(v.default)s+=1;return s}
+function voicesFor(l){if(!synth)return[];return (synth.getVoices()||[]).map(v=>[vscore(v,l),v]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
+function pickVoice(l){const vs=voicesFor(l);if(!vs.length)return null;let want='';try{want=localStorage.getItem('pah-voice-'+(l.startsWith('zh')?'zh':'en'))||''}catch(e){}return vs.find(v=>v.voiceURI===want||v.name===want)||vs[0]}
+function fillVoices(){const sel=$('vsel');if(!sel)return;const l=vlang(),vs=voicesFor(l),cur=pickVoice(l);
+ sel.innerHTML=vs.map(v=>`<option value="${(v.voiceURI||v.name).replace(/"/g,'&quot;')}">${v.name.replace(/</g,'&lt;')}${v.lang?' · '+v.lang:''}</option>`).join('')||'<option value="">—</option>';
+ if(cur)sel.value=cur.voiceURI||cur.name;$('vrow').hidden=!synth||!vs.length;}
 function note(msg){const n=$('vnote');n.hidden=!msg;n.textContent=msg||'';postH();}
 function voiceNote(){
+ fillVoices();$('retry').hidden=!(st.narr&&st.noSpeech&&synth);
  if(!synth){note('This browser cannot read aloud, so please follow the subtitles. 這個瀏覽器不能朗讀，請看字幕。');return}
  if(st.narr&&st.noSpeech){note('The narration could not start on this device, so the lesson plays with subtitles. 這台裝置的旁白無法啟動，動畫照常播放，請看字幕。');return}
  const vs=synth.getVoices()||[];if(st.narr&&vs.length&&!pickVoice(vlang())){note(st.cc==='zh'?'這台裝置沒有中文語音，請看字幕。':'This device has no English voice, so please follow the subtitles.');return}
@@ -465,10 +484,10 @@ function stopVoice(){st.speaking=false;st.started=false;st.utt=null;if(synth){tr
 function speak(c){
  if(!st.narr||!synth||st.noSpeech)return;
  const zh=st.cc==='zh',text=zh?c[2]:c[1];
- try{synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=vlang();const v=pickVoice(u.lang);if(v)u.voice=v;u.rate=zh?1:0.98;
-  u.onstart=()=>{if(st.utt===u){st.started=true;st.fails=0}};
-  const fin=()=>{if(st.utt!==u)return;st.speaking=false;st.started=false;st.utt=null;release()};
-  u.onend=fin;u.onerror=fin;st.utt=u;st.uttAt=now();st.started=false;st.speaking=true;st.maxMs=(zh?330:95)*text.length+2500;synth.speak(u);
+ try{if(synth.speaking||synth.pending)synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=vlang();const v=pickVoice(u.lang);if(v){u.voice=v;u.lang=v.lang}u.rate=1;u.pitch=1;
+  u.onstart=()=>{if(st.utt===u){st.started=true;st.fails=0;dbg('voice start')}};
+  const fin=e=>{if(st.utt!==u)return;dbg('voice '+(e&&e.type==='error'?'error '+(e.error||''):'end'));if(e&&e.type==='error'&&/not-allowed/.test(e.error||'')){st.fails++;if(st.fails>=2){st.noSpeech=true;voiceNote()}}st.speaking=false;st.started=false;st.utt=null;release()};
+  u.onend=fin;u.onerror=fin;st.utt=u;st.uttAt=now();st.started=false;st.speaking=true;st.maxMs=(zh?300:85)*text.length+1500;dbg('speak '+(v?v.name:'default')+': '+text.slice(0,24));synth.speak(u);
  }catch(e){st.speaking=false}
 }
 function release(){if(!st.hold)return;const T=st.hold.T;st.hold=null;clk.set(T+0.001);if(st.playing)clk.go();st.key='';}
@@ -485,7 +504,7 @@ function follow(T){
 }
 function speechWatch(){
  if(!st.speaking)return;const age=now()-st.uttAt;
- if(!st.started&&age>2000){st.fails++;stopVoice();if(st.fails>=2){st.noSpeech=true;voiceNote();}release();return}
+ if(!st.started&&age>2000){st.fails++;dbg('voice did not start');stopVoice();if(st.fails>=2){st.noSpeech=true;voiceNote();}release();return}
  if(st.started&&age>900&&synth&&synth.speaking===false&&synth.pending!==true){const u=st.utt;st.speaking=false;st.started=false;st.utt=null;release();return}
  if(age>st.maxMs){stopVoice();release();}
 }
@@ -493,14 +512,15 @@ function render(){
  speechWatch();
  let T=clk.get();
  if(st.playing&&!st.hold&&T>=TL().total){
-  if(st.speaking){st.hold={T:TL().total,end:true};clk.stop();clk.set(TL().total-0.01);T=clk.get();}
+  if(st.speaking){st.hold={T:TL().total,end:true,since:now()};clk.stop();clk.set(TL().total-0.01);T=clk.get();}
   else{finish();return}
  }
+ if(st.hold&&now()-(st.hold.since||now())>1800){dbg('stop waiting for voice');stopVoice();if(st.hold.end){st.hold=null;finish();return}release();T=clk.get();}
  if(st.hold&&st.hold.end&&!st.speaking){st.hold=null;finish();return}
  let p=at(T);const key=st.lv+'-'+p.i+'-'+p.c;
  if(key!==st.key){
   if(st.playing&&!st.hold&&st.speaking&&st.key){ /* wait at the end of the sentence for the voice */
-   st.hold={T:p.sg.rs};clk.stop();clk.set(Math.max(0,p.sg.rs-0.03));T=clk.get();p=at(T);
+   st.hold={T:p.sg.rs,since:now()};dbg('wait for voice');clk.stop();clk.set(Math.max(0,p.sg.rs-0.03));T=clk.get();p=at(T);
   }else if(!st.hold){
    st.key=key;const cue=S()[p.i].cues[p.c];$('live').textContent=st.cc==='off'?'':(st.cc==='zh'?cue[2]:cue[1]);if(st.playing)speak(cue);
   }
@@ -539,13 +559,17 @@ $('play').onclick=()=>{
  }else{st.playing=false;clk.stop();if(st.hold){clk.set(st.hold.T);st.hold=null}stopVoice();au.pause();st.key='';playBtn();render();}
 };
 au.addEventListener('loadedmetadata',()=>{if(!st.playing)render()});
+for(const ev of['play','pause','waiting','stalled','error','ended'])au.addEventListener(ev,()=>dbg('music '+ev));
+document.addEventListener('visibilitychange',()=>dbg('page '+(document.hidden?'hidden':'shown')));
 $('prev').onclick=()=>{const p=at(clk.get());seek(clk.get()-TL().sceneStart[p.i]>2?p.i:p.i-1)};
 $('next').onclick=()=>seek(at(clk.get()).i+1);
 for(const k of['en','zh','both','off'])$('cc-'+k).onclick=()=>setCC(k);
 for(let k=0;k<3;k++)$('lv-'+k).onclick=()=>setLv(k);
 $('narr').onclick=()=>{if(!synth){narrLabel();return}st.narr=!st.narr;narrLabel();if(st.narr){st.noSpeech=false;st.fails=0;if(st.playing){const q=at(clk.get());st.key=st.lv+'-'+q.i+'-'+q.c;speak(S()[q.i].cues[q.c])}}else{stopVoice();if(st.hold)release();}voiceNote();};
 $('snd').onclick=()=>{au.muted=!au.muted;$('snd').setAttribute('aria-pressed',String(!au.muted));$('snd').textContent=au.muted?'🔇 Music off 配樂關':'🔊 Music on 配樂開'};
-if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',voiceNote);
+if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',voiceNote);else if(synth)synth.onvoiceschanged=voiceNote;
+$('vsel').onchange=()=>{try{localStorage.setItem('pah-voice-'+vkey(),$('vsel').value)}catch(e){}if(st.playing&&st.narr){const q=at(clk.get());st.key=st.lv+'-'+q.i+'-'+q.c;speak(S()[q.i].cues[q.c])}else{const q=at(clk.get());const was=st.playing;speak(S()[q.i].cues[q.c]);}};
+$('retry').onclick=()=>{st.noSpeech=false;st.fails=0;voiceNote();const q=at(clk.get());if(st.playing)st.key=st.lv+'-'+q.i+'-'+q.c;speak(S()[q.i].cues[q.c]);};
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
 /* keep going when the page is hidden and shown again */
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.playing)$('play').click();});
