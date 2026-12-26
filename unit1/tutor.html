@@ -262,7 +262,12 @@ const LV=()=>S.lv[S.cur];
 
 const DOT=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="24" fill="#ffd23f" stroke="#1b1b3a" stroke-width="3"/><circle cx="24" cy="30" r="4" fill="#1b1b3a"/><circle cx="40" cy="30" r="4" fill="#1b1b3a"/><path d="M23 42 Q32 49 41 42" fill="none" stroke="#1b1b3a" stroke-width="3" stroke-linecap="round"/><circle cx="11" cy="14" r="4" fill="#ff5a36"/><circle cx="4" cy="22" r="2.5" fill="#ff5a36"/></svg>`;
 function coach(el,p){el.innerHTML=DOT+`<div class="say"><p class="m">${esc(tx(p))}</p><p class="s" lang="${z()?'en':'zh-Hant'}">${esc(ot(p))}</p></div>`;speak(tx(p));}
-function speak(s){if(!voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=z()?'zh-TW':'en-US';const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.lang===u.lang)||vs.find(v=>v.lang.slice(0,2)===u.lang.slice(0,2));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+/* Coach Dot's lines are recorded in advance (Kokoro, Apache 2.0), one small file per line. */
+const RETRY=['Read the box again, then try once more.','再讀一次框裡的句子，再試一次。'];
+const VA=new Audio();VA.preload='auto';let VSET=null;
+fetch('tutor-audio/index.json').then(r=>r.ok?r.json():{}).then(j=>{VSET=j}).catch(()=>{VSET={}});
+function vhash(t){let h=0x811c9dc5;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+function speak(s){if(!voice)return;const k=(z()?'zh-':'en-')+vhash(s);if(VSET&&!VSET[k])return;try{VA.pause();VA.src='tutor-audio/'+k+'.mp3';const p=VA.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 
 /* ---------- mindmap ---------- */
 const POS=[[215,135],[985,135],[215,380],[985,380],[215,625],[985,625]];
@@ -316,7 +321,7 @@ function mmRender(){
   h=`<textarea id="mmIn" aria-label="${z()?'你的連結':'Your links'}">${esc(st.typed.links||'')}</textarea><div class="row"><button class="btn pri" id="mmGo" ${st.typed.links?'':'disabled'}>${z()?'我試過了，揭曉':'I tried, show me'}</button><button class="linkbtn" id="mmPaper">${z()?'我畫在紙上了':'I drew them on paper'}</button></div>`;
  }else{
   const miss=d.branches.map((b,k)=>st.self[k]==='new'?k:-1).filter(k=>k>=0);
-  coach($('mmCoach'),miss.length?[`Your mindmap is done! The ${miss.length===1?'branch':'branches'} marked ✗ ${miss.length===1?'is':'are'} worth one more look: replay that part of the animation, then add it to your map.`,`你的心智圖完成了！標 ✗ 的那幾枝值得再看一次：回去重看動畫那一段，再補進心智圖。`]:['Your mindmap is done, and you knew most of it. Put it on the wall. Next, let’s read the handout together.','你的心智圖完成了，而且大部分都會！貼在牆上吧。接下來我們一起讀講義。']);
+  coach($('mmCoach'),miss.length?[`Your mindmap is done! Any branch marked ✗ is worth one more look: replay that part of the animation, then add it to your map.`,`你的心智圖完成了！標 ✗ 的那幾枝值得再看一次：回去重看動畫那一段，再補進心智圖。`]:['Your mindmap is done, and you knew most of it. Put it on the wall. Next, let’s read the handout together.','你的心智圖完成了，而且大部分都會！貼在牆上吧。接下來我們一起讀講義。']);
   h=`<div class="done"><b>${z()?'範例心智圖在上面。和你的紙本比一比：':'The model mindmap is above. Compare it with your paper map:'}</b><ul class="keys"><li>${z()?'每一枝都有一個顏色和一個關鍵字嗎？':'Does every branch have one color and one key word?'}</li><li>${z()?'有沒有畫小圖（車子、紙帶、圖形）？畫圖比寫字更好記。':'Did you draw little pictures (a car, a tape, a graph)? Pictures are easier to remember than words.'}</li><li>${z()?'有沒有畫出有關係的箭頭？':'Did you draw arrows between ideas that are connected?'}</li></ul></div>
   <div class="scroll" style="margin-top:12px" id="cmpTbl">${cmpTable()}</div>
   <div class="row"><a class="btn" href="${F}unit1-mindmap-template.pdf" download>${z()?'下載空白心智圖（PDF）':'Blank mindmap template (PDF)'}</a><a class="btn" href="${F}unit1-mindmap-models.pdf" download>${z()?'範例心智圖（PDF）':'Model mindmaps (PDF)'}</a><button class="btn" id="mmPrint">🖨 ${z()?'列印我的心智圖':'Print my map'}</button>${miss.length?`<a class="btn" href="animation.html#level-${S.cur+1}">↺ ${z()?'重看動畫':'Rewatch the animation'}</a>`:''}<a class="btn pri" href="#read">${z()?'接下來：一起讀講義 ↓':'Next: read with me ↓'}</a><button class="linkbtn" id="mmReset">${z()?'重新做這一層':'Start this level again'}</button></div>`;
@@ -344,8 +349,8 @@ function rdRender(){
  const P=$('rdPanel');
  if(st.step>=n){
   const right=Object.keys(st.got).filter(k=>st.got[k]===1).length;
-  coach($('rdCoach'),[`Well done! You read the whole handout part for this level and got ${right} of ${n} right on the first try. Now practice on your own.`,`做得好！這一層的講義讀完了，第一次就答對 ${right} / ${n} 題。接下來自己練習。`]);
-  P.innerHTML=`<p style="margin:0"><b>${z()?'接下來做這些：':'Do these next:'}</b></p><div class="row">${NEXT[S.cur].map(x=>`<a class="btn" href="${x[2]}">${esc(z()?x[1]:x[0])}</a>`).join('')}</div><div class="row"><button class="linkbtn" id="rdReset">${z()?'重新讀這一層':'Read this level again'}</button></div>`;
+  coach($('rdCoach'),['Well done! You read the whole handout part for this level. Now practice on your own.','做得好！這一層的講義讀完了。接下來自己練習。']);
+  P.innerHTML=`<p style="margin:0 0 8px">${z()?'第一次就答對 ':'Right on the first try: '}<b>${right} / ${n}</b></p><p style="margin:0"><b>${z()?'接下來做這些：':'Do these next:'}</b></p><div class="row">${NEXT[S.cur].map(x=>`<a class="btn" href="${x[2]}">${esc(z()?x[1]:x[0])}</a>`).join('')}</div><div class="row"><button class="linkbtn" id="rdReset">${z()?'重新讀這一層':'Read this level again'}</button></div>`;
   $('rdReset').onclick=()=>{S.lv[S.cur].rd=blank().rd;save();rdRender()};return;
  }
  const r=R[st.step],tries=st.tries[st.step]||[],solved=tries.includes(r.a),shownAns=solved||tries.length>=2;
@@ -355,9 +360,9 @@ function rdRender(){
  <div class="quote"><p style="margin:0">${esc(tx(r.x))}</p>${r.x[0]!==r.x[1]?`<p class="s">${esc(ot(r.x))}</p>`:''}</div>
  <p style="margin:.9em 0 0"><b>❓ ${esc(tx(r.q))}</b>${r.q[0]!==r.q[1]?`<br><span class="muted">${esc(ot(r.q))}</span>`:''}</p>
  <div class="opts" role="group">${r.o.map((o,j)=>`<button class="btn ${tries.includes(j)?(j===r.a?'ok':'no'):(shownAns&&j===r.a?'ok':'')}" data-o="${j}" ${shownAns?'disabled':''}>${'ABCD'[j]}. ${esc(tx(o))}${o[0]!==o[1]?` <span class="muted">${esc(ot(o))}</span>`:''}</button>`).join('')}</div>
- <p class="fb" id="rdFb" aria-live="polite">${solved?'✓ '+esc(tx(r.why)):(tries.length>=2?(z()?'答案是 ':'The answer is ')+'ABCD'[r.a]+'. '+esc(tx(r.why)):(tries.length===1?(z()?'再讀一次框裡的句子，再試一次。':'Read the box again, then try once more.'):''))}</p>
+ <p class="fb" id="rdFb" aria-live="polite">${solved?'✓ '+esc(tx(r.why)):(tries.length>=2?(z()?'答案是 ':'The answer is ')+'ABCD'[r.a]+'. '+esc(tx(r.why)):(tries.length===1?RETRY[z()]:''))}</p>
  <div class="row"><button class="btn" id="rdBack" ${st.step?'':'disabled'}>← ${z()?'上一段':'Back'}</button><button class="btn pri" id="rdNext" ${shownAns?'':'disabled'}>${st.step+1<n?(z()?'下一段 →':'Next part →'):(z()?'完成 ✓':'Finish ✓')}</button></div>`;
- P.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const j=+b.dataset.o;const t=st.tries[st.step]||(st.tries[st.step]=[]);if(t.includes(j))return;t.push(j);if(!(st.step in st.got))st.got[st.step]=j===r.a?1:0;save();rdRender();const msg=$('rdFb').textContent;$('live').textContent=msg;speak(msg)});
+ P.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const j=+b.dataset.o;const t=st.tries[st.step]||(st.tries[st.step]=[]);if(t.includes(j))return;t.push(j);if(!(st.step in st.got))st.got[st.step]=j===r.a?1:0;save();rdRender();const msg=$('rdFb').textContent;$('live').textContent=msg;const t2=st.tries[st.step]||[];speak(t2.includes(r.a)||t2.length>=2?tx(r.why):RETRY[z()])});
  $('rdNext').onclick=()=>{st.step++;save();rdRender();$('read').scrollIntoView({behavior:'smooth'})};
  $('rdBack').onclick=()=>{st.step=Math.max(0,st.step-1);save();rdRender()};
 }
@@ -374,14 +379,14 @@ function texts(){
  $('rdH').textContent=z()?'② 一起讀講義':'② Read the handout with me';
  $('rdLead').textContent=z()?'把講義印出來或打開 PDF。每一段先念，再回答問題。':'Print the handout or open the PDF. Read each part out loud, then answer the question.';
  $('voice-t').textContent=voice?(z()?'朗讀：開':'Read aloud: on'):(z()?'朗讀：關':'Read aloud: off');
- $('foot').textContent=z()?'小點老師的旁白可以用裝置內建語音朗讀，聲音依裝置而定。進度只存在這台裝置的瀏覽器裡。':'Coach Dot can read aloud with your device’s own voice; how it sounds depends on the device. Progress is saved only in this browser on this device.';
+ $('foot').textContent=z()?'按「朗讀」會播放小點老師事先錄好的旁白（用開放授權的 Kokoro 語音合成製作的電腦語音）。進度只存在這台裝置的瀏覽器裡。':'Press Read aloud to hear Coach Dot’s recorded voice (a computer voice made with the openly licensed Kokoro text-to-speech model). Progress is saved only in this browser on this device.';
  for(let k=0;k<3;k++)$('lv-'+k).setAttribute('aria-pressed',String(k===S.cur));
 }
 function all(){texts();mmRender();rdRender();}
 function setLang(l){lang=l;try{localStorage.setItem('pah-lang',l)}catch(e){}all();}
 $('l-en').onclick=()=>setLang('en');$('l-zh').onclick=()=>setLang('zh');
 for(let k=0;k<3;k++)$('lv-'+k).onclick=()=>{S.cur=k;save();try{history.replaceState(null,'','#level-'+(k+1))}catch(e){}all();};
-$('voice').onclick=()=>{if(!window.speechSynthesis){$('voice-t').textContent=z()?'這台裝置不能朗讀':'Read aloud not available';return}voice=!voice;$('voice').setAttribute('aria-pressed',String(voice));if(!voice)speechSynthesis.cancel();texts();if(voice){const m=document.querySelector('#mmCoach .m');if(m)speak(m.textContent)}};
+$('voice').onclick=()=>{voice=!voice;$('voice').setAttribute('aria-pressed',String(voice));if(!voice)VA.pause();texts();if(voice){const m=document.querySelector('#mmCoach .m');if(m)speak(m.textContent)}};
 addEventListener('hashchange',()=>{const m=/level-(\d)/.exec(location.hash||'');if(m){S.cur=Math.max(0,Math.min(2,+m[1]-1));save();all();}});
 try{history.replaceState(null,'','#level-'+(S.cur+1))}catch(e){}
 all();

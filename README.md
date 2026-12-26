@@ -4,7 +4,7 @@ Middle-school physics for a young learner, in English with a Traditional Chinese
 Eleven units follow Taiwan's junior-high science curriculum (自然科學領域) and the US NGSS middle-school physical science standards.
 
 Each unit has:
-- an animated lesson in three levels, playable right on the unit page: original music and sound effects, English / Chinese subtitles, and narration read aloud live by the device's own voice (the picture waits for each sentence)
+- an animated lesson in three levels, playable right on the unit page: recorded English or Chinese narration mixed with original music and sound effects into one track, with English / Chinese subtitles. Narration voices are made with Kokoro (Apache 2.0): English af_heart from Kokoro-82M v1.0, Chinese zf_001 from Kokoro-82M v1.1-zh
 - Tutor time after each level: a step-by-step coach that has the learner build their own mindmap (try first, then reveal, then compare with a model; printable blank template) and then reads the concept notes with them part by part, with check questions and links to the right practice
 - an interactive lab page
 - concept notes, graded practice with answers, and a lab sheet (web + printable PDF)
