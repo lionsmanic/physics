@@ -67,6 +67,7 @@ a.btn.hot{background:var(--hot);color:#fff;border-color:var(--ink)}
 .fs-cap .wrap>#turn{display:block!important;margin:0;padding:0 16px 4px;color:#c9c6e6;font-size:15px;text-align:center}
 .fs-cap .wrap>.ctrl{padding-bottom:12px}
 @media (max-height:620px){.fs-cap .wrap>#turn{display:none!important}}
+@media (max-height:520px){.fs-cap .ctrl .grp{display:none}}
 .fs-cap #full{flex:1 0 100%}
 [hidden]{display:none!important}
 </style>
@@ -539,7 +540,9 @@ function capFit(){const c=$('cap');let z=22;c.style.fontSize=z+'px';if(root.clas
 function fsFit(){
  if(!fsOn)return;const w=document.querySelector('.wrap'),c=getComputedStyle(w),px=k=>parseFloat(c[k])||0;
  const W=w.clientWidth-px('paddingLeft')-px('paddingRight'),H=w.clientHeight-px('paddingTop')-px('paddingBottom'),A=16/9;
- const side=Math.min(W-100,(H-8)*A),below=Math.min(W,(H-76)*A);
+ /* measure the row of buttons under the picture: it can take one, two or three lines */
+ root.classList.remove('fs-cap','fs-side');fsLabel();const row=Math.ceil(document.querySelector('.wrap>.ctrl').getBoundingClientRect().height);
+ const side=Math.min(W-100,(H-8)*A),below=Math.min(W,(H-8-row)*A);
  const cap=W<700&&H>W,sd=!cap&&(side>below||W<700);
  root.classList.toggle('fs-cap',cap);root.classList.toggle('fs-side',sd);
  root.style.setProperty('--fw',Math.max(160,Math.floor(cap?W:sd?side:below))+'px');fsLabel();capFit();
@@ -565,7 +568,7 @@ for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventLi
 document.addEventListener('webkitfullscreenerror',fsFill);
 addEventListener('message',e=>{if(EMBED&&parent!==window&&e.source===parent&&e.data&&typeof e.data.pahFull==='boolean')fsSet(e.data.pahFull)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&fsOn&&!fsEl())fsExit()});
-addEventListener('resize',fsFit);
+addEventListener('resize',fsFit);if(window.ResizeObserver){const ro=new ResizeObserver(fsFit);ro.observe(document.querySelector('.wrap'));ro.observe(document.querySelector('.wrap>.ctrl'));}
 function start(d){if(d&&d.cc)st.cc=d.cc;const m=/level-(\d)/.exec(location.hash||'');const lv=d&&typeof d.lv==='number'?d.lv:(m?+m[1]-1:0);setLv(lv,d&&typeof d.T==='number'?d.T:undefined);setCC(st.cc);narrLabel();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{render();postH()});}
 window.claude?.hot?.snapshot?.(()=>({cc:st.cc,lv:st.lv,T:au.currentTime||0}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
