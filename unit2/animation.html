@@ -40,6 +40,33 @@ a.btn.hot{background:var(--hot);color:#fff;border-color:var(--ink)}
 .vsel{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap}.vsel select{font:600 16px "Noto Sans TC",sans-serif;min-height:44px;max-width:100%;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
 #retry{margin-top:8px}.tips summary{cursor:pointer;font-weight:700;color:var(--ink)}#dbg{font:12px/1.4 monospace;background:#000;color:#9f9;padding:8px;border-radius:8px;max-height:220px;overflow:auto;white-space:pre-wrap}
 .embed body{background:transparent}.embed .wrap{padding:4px 2px}.embed h1,.embed .sub,.embed .hide-embed{display:none}
+/* Full screen: the same layout is used by the browser's own full screen and by the page-filling fallback (iPhone) */
+#cap,#turn{display:none}
+.fs,.fs body{overflow:hidden;background:#100f24}
+.fs .wrap{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#100f24;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:pinch-zoom;z-index:10}
+.fs .wrap>*{display:none!important}
+.fs .wrap>.screen{display:block!important;flex:none;width:var(--fw,100%);border:0;border-radius:0}
+.fs .wrap>.ctrl{display:flex!important;flex:none;justify-content:center;margin:0;padding:8px}
+.fs #snd,.fs #narr{display:none}
+.fs .grp span{color:#fff}
+.fs button{color:var(--ink);border-color:#6d6aa8}
+.fs #full{background:#fff;color:#1b1b3a;border-color:#fff}
+.fs .wrap>#wait:not([hidden]){display:block!important;position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);margin:0;padding:6px 14px;border-radius:12px;background:#fff;color:#1b1b3a;z-index:2}
+.fs-side .wrap{flex-direction:row}
+.fs-side .wrap>.ctrl{flex-direction:column;flex-wrap:nowrap;width:100px;padding:4px 6px;gap:8px}
+.fs-side .ctrl .grp{display:none}
+.fs-side .ctrl>button{width:100%;min-width:0;padding:4px;font-size:15px;line-height:1.2}
+.fs-side #play{min-width:0}.fs-side #full{order:-1;white-space:pre-line}
+.fs .grp button[aria-pressed=true]{background:#ffd23f;color:#1b1b3a;border-color:#ffd23f}
+.fs-cap .screen canvas{margin-bottom:-11.71875%}
+.fs-cap .screen .bar{position:relative}
+.fs-cap .wrap{justify-content:flex-start}
+.fs-cap .wrap>#cap{display:block!important;flex:1 1 0;min-height:0;overflow:auto;width:100%;padding:12px 16px;color:#fff;text-align:center;font-size:22px;line-height:1.4;font-weight:500}
+.fs-cap #cap p{margin:0 0 6px}.fs-cap #cap .zh2{color:#ffd23f}
+.fs-cap .wrap>#turn{display:block!important;margin:0;padding:0 16px 4px;color:#c9c6e6;font-size:15px;text-align:center}
+.fs-cap .wrap>.ctrl{padding-bottom:12px}
+@media (max-height:620px){.fs-cap .wrap>#turn{display:none!important}}
+.fs-cap #full{flex:1 0 100%}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -52,6 +79,8 @@ a.btn.hot{background:var(--hot);color:#fff;border-color:var(--ink)}
   <canvas id="cv" width="1280" height="720" aria-label="Animated physics lesson"></canvas>
   <div class="bar"><div id="prog"></div></div>
  </div>
+ <div id="cap" aria-hidden="true"></div>
+ <p id="turn">Turn the phone sideways for a bigger picture.<br>手機轉橫，畫面更大。</p>
  <p class="sr" id="live" aria-live="polite"></p>
  <div class="ctrl">
   <button id="prev" aria-label="Previous scene">⏮ Prev</button>
@@ -62,6 +91,7 @@ a.btn.hot{background:var(--hot);color:#fff;border-color:var(--ink)}
   </div>
   <button id="snd" aria-pressed="true">🔊 Sound on 聲音開</button>
   <button id="narr" aria-pressed="true">🗣 Narration: English 旁白：開</button>
+  <button id="full">⛶ Full screen 全螢幕</button>
  </div>
  <div class="chips" id="chips"></div>
  <p class="note" id="wait" role="status" hidden>Loading the sound… 音檔載入中…</p>
@@ -90,12 +120,13 @@ const S=()=>Lx.LEVELS[st.lv].scenes,TL=()=>TLS[st.lv];
 const vlang=()=>st.cc==='zh'?'zh':'en';
 const srcFor=()=>st.narr?`lesson-${vlang()}-${st.lv+1}.mp3`:MUSIC[st.lv];
 function at(T){const sg=TL().segs.find(s=>T>=s.rs&&T<s.re)||TL().segs[TL().segs.length-1];return {i:sg.s,c:sg.c,t:sg.ds+Math.min(Math.max(0,T-sg.rs),sg.de-sg.ds-0.001)};}
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function render(){
  const T=Math.min(au.currentTime||0,TL().total),p=at(T);
  Lx.drawFrame(g,p.i,p.t,st.cc,st.lv);
  $('prog').style.width=Math.min(100,T/TL().total*100)+'%';
  if(p.i!==st.cur){st.cur=p.i;document.querySelectorAll('#chips button').forEach((b,j)=>b.setAttribute('aria-current',String(j===p.i)));}
- const key=st.lv+'-'+p.i+'-'+p.c;if(key!==st.key){st.key=key;const cue=S()[p.i].cues[p.c];$('live').textContent=st.cc==='off'?'':(st.cc==='zh'?cue[2]:cue[1]);}
+ const key=st.lv+'-'+p.i+'-'+p.c;if(key!==st.key){st.key=key;const cue=S()[p.i].cues[p.c];$('live').textContent=st.cc==='off'?'':(st.cc==='zh'?cue[2]:cue[1]);$('cap').innerHTML=(st.cc==='en'||st.cc==='both'?'<p>'+esc(cue[1])+'</p>':'')+(st.cc==='zh'?'<p>'+esc(cue[2])+'</p>':st.cc==='both'?'<p class="zh2">'+esc(cue[2])+'</p>':'');if(fsOn)capFit();}
 }
 function loop(){render();if(!au.paused)requestAnimationFrame(loop);}
 function playBtn(){$('play').textContent=!au.paused?'⏸ Pause':((au.currentTime||0)>=TL().total-0.1?'↺ Replay':'▶ Play');}
@@ -127,8 +158,46 @@ for(let k=0;k<3;k++)$('lv-'+k).onclick=()=>setLv(k);
 $('narr').onclick=()=>{st.narr=!st.narr;narrLabel();setSrc(true,!au.paused);};
 $('snd').onclick=()=>{au.muted=!au.muted;$('snd').setAttribute('aria-pressed',String(!au.muted));$('snd').textContent=au.muted?'🔇 Sound off 聲音關':'🔊 Sound on 聲音開'};
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
-function postH(){if(EMBED&&parent!==window){try{parent.postMessage({pahHeight:Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height)},'*')}catch(e){}}}
+function postH(){if(EMBED&&!fsOn&&parent!==window){try{parent.postMessage({pahHeight:Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height)},'*')}catch(e){}}}
 if(EMBED){if(window.ResizeObserver)new ResizeObserver(postH).observe(document.body);addEventListener('load',postH);}
+/* Full screen. Real full screen where the browser has it; otherwise (iPhone) the player fills the page,
+   and inside the unit page the parent enlarges this frame. The sound track is never touched. */
+const root=document.documentElement;let fsOn=false,fsY=0;
+let fsQ=location.search;try{if(EMBED)fsQ+=parent.location.search}catch(e){}
+const fsPage=/[?&]fs=page/.test(fsQ);
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fsLabel(){$('full').textContent=!fsOn?'⛶ Full screen 全螢幕':(root.classList.contains('fs-side')?'✕ Exit\n離開':'✕ Exit full screen 離開全螢幕');}
+function capFit(){const c=$('cap');let z=22;c.style.fontSize=z+'px';if(root.classList.contains('fs-cap'))while(z>13&&c.scrollHeight>c.clientHeight)c.style.fontSize=--z+'px';}
+function fsFit(){
+ if(!fsOn)return;const w=document.querySelector('.wrap'),c=getComputedStyle(w),px=k=>parseFloat(c[k])||0;
+ const W=w.clientWidth-px('paddingLeft')-px('paddingRight'),H=w.clientHeight-px('paddingTop')-px('paddingBottom'),A=16/9;
+ const side=Math.min(W-100,(H-8)*A),below=Math.min(W,(H-76)*A);
+ const cap=W<700&&H>W,sd=!cap&&(side>below||W<700);
+ root.classList.toggle('fs-cap',cap);root.classList.toggle('fs-side',sd);
+ root.style.setProperty('--fw',Math.max(160,Math.floor(cap?W:sd?side:below))+'px');fsLabel();capFit();
+}
+function fsSet(on){
+ if(on===fsOn)return;if(on)fsY=scrollY;fsOn=on;root.classList.toggle('fs',on);
+ if(!on)root.classList.remove('fs-cap','fs-side');
+ fsLabel();fsFit();render();if(!on){scrollTo(0,fsY);postH();}
+}
+function fsFill(){if(EMBED&&parent!==window)parent.postMessage({pahFull:true},'*');else fsSet(true);}
+function fsEnter(){
+ const rq=root.requestFullscreen||root.webkitRequestFullscreen;
+ if(fsPage||!rq||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))return fsFill();
+ try{const p=rq.call(root);if(p&&p.catch)p.catch(fsFill)}catch(e){fsFill()}
+}
+function fsExit(){
+ if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+ if(EMBED&&parent!==window)parent.postMessage({pahFull:false},'*');
+ fsSet(false);
+}
+$('full').onclick=()=>fsOn?fsExit():fsEnter();
+for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>fsSet(!!fsEl()));
+document.addEventListener('webkitfullscreenerror',fsFill);
+addEventListener('message',e=>{if(EMBED&&parent!==window&&e.source===parent&&e.data&&typeof e.data.pahFull==='boolean')fsSet(e.data.pahFull)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&fsOn&&!fsEl())fsExit()});
+addEventListener('resize',fsFit);
 function start(d){if(d&&d.cc)st.cc=d.cc;const m=/level-(\d)/.exec(location.hash||'');const lv=d&&typeof d.lv==='number'?d.lv:(m?+m[1]-1:0);setLv(lv,d&&typeof d.T==='number'?d.T:undefined);setCC(st.cc);narrLabel();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{render();postH()});}
 window.claude?.hot?.snapshot?.(()=>({cc:st.cc,lv:st.lv,T:au.currentTime||0}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

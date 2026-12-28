@@ -65,6 +65,8 @@ summary{cursor:pointer;font-weight:700;color:var(--teal);min-height:32px}
 ul.plain{padding-left:1.2em;margin:.4em 0}
 footer{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--soft);font-size:15px}
 .player{border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--card)}.player iframe{display:block;width:100%;height:760px;border:0}
+.player.full{overflow:visible}.player.full iframe{position:fixed;inset:0;width:100%;height:100%!important;height:100dvh!important;z-index:1000;background:#100f24}
+body.full{overflow:hidden;background:#100f24}
 [hidden]{display:none!important}
 @media print{.top,.toc,.dl,.back,footer,.lang,.noprint{display:none!important}body{background:#fff;color:#000}.note,ol.q li{break-inside:avoid;border-color:#999}details{display:none}}
 </style>
@@ -161,7 +163,7 @@ ${D.path.map((p,k)=>`  <div><h3>${w(LVN[k])}</h3><ul><li><a href="${dir}animatio
 `).join('')} </div></section>
  <section class="blk" id="watch"><h2>${t.watch}</h2>
    <p class="muted">${z()?'在這裡直接播放：選層級、按 Play。旁白是事先錄好、和配樂混在同一個音軌裡的（預設英文，字幕選中文就換中文旁白）。':'Play it right here: pick a level and press Play. The narration is recorded in advance and mixed with the music into one sound track (English by default, Chinese when the subtitles are set to 中文).'}</p>
-   <div class="player"><iframe id="anim" src="${dir}animation.html?embed=1#level-1" title="${w(D.animTitle)}" loading="lazy" allow="autoplay"></iframe></div>
+   <div class="player"><iframe id="anim" src="${dir}animation.html?embed=1#level-1" title="${w(D.animTitle)}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
    <p class="muted"><a href="${dir}animation.html#level-1">${z()?'開新頁看動畫 →':'Open the player on its own page →'}</a></p>
    <p class="muted">${z()?'下面的 MP4 影片有英文旁白、配樂、音效和燒在畫面上的英文字幕，適合放進簡報或離線看。':'The MP4 files below have the English narration, music, sound effects and burned-in English subtitles; use them in slides or offline.'}</p>
    <div class="dl">${[['',' 1'],['-level2',' 2'],['-level3',' 3']].map(c=>`<a href="${f}animation${c[0]}.mp4" download>${t.dlMp4}${z()?' 第'+c[1]+' 層':' L'+c[1].trim()}</a>`).join('')}<a href="${f}subtitles-en.srt" download>${t.dlSrtEn} L1</a><a href="${f}subtitles-level2-en.srt" download>${t.dlSrtEn} L2</a><a href="${f}subtitles-level3-en.srt" download>${t.dlSrtEn} L3</a><a href="${f}subtitles-zh.srt" download>${t.dlSrtZh} L1</a><a href="${f}subtitles-level2-zh.srt" download>${t.dlSrtZh} L2</a><a href="${f}subtitles-level3-zh.srt" download>${t.dlSrtZh} L3</a></div></section>
@@ -205,7 +207,7 @@ function route(){
  const h=location.hash.slice(1)||'home';const [page,sec]=h.split('/');
  let html=home();const m=page.match(/^unit-(\d+)$/);
  if(m)html=unitPage(+m[1]);else if(page==='project')html=project();
- $('app').innerHTML=html;$('foot').textContent=L().foot;
+ document.body.classList.remove('full');$('app').innerHTML=html;$('foot').textContent=L().foot;
  const pr=$('pr');if(pr)pr.onclick=()=>window.print();bindPB(m?+m[1]:0);
  if(sec){const el=document.getElementById(sec);if(el)el.scrollIntoView();}else window.scrollTo(0,0);
 }
@@ -213,6 +215,13 @@ function setLang(l){lang=l;try{localStorage.setItem('pah-lang',l)}catch(e){}docu
 $('l-en').onclick=()=>setLang('en');$('l-zh').onclick=()=>setLang('zh');
 addEventListener('hashchange',route);
 addEventListener('message',e=>{const f=document.getElementById('anim');if(f&&e.source===f.contentWindow&&e.data&&typeof e.data.pahHeight==='number')f.style.height=Math.ceil(e.data.pahHeight)+4+'px';});
+/* Full screen for phones without a real one: the player asks, this page lets its frame fill the window and says so. */
+let fullY=0;
+function playerFull(on){const f=document.getElementById('anim'),was=document.body.classList.contains('full');if(on===was)return;
+ if(on)fullY=scrollY;document.body.classList.toggle('full',on);
+ if(f){const b=f.parentNode;b.style.height=on?b.offsetHeight+'px':'';b.classList.toggle('full',on);f.contentWindow.postMessage({pahFull:on},'*');if(!on)window.scrollTo(0,fullY);}}
+addEventListener('message',e=>{const f=document.getElementById('anim');if(f&&e.source===f.contentWindow&&e.data&&typeof e.data.pahFull==='boolean')playerFull(e.data.pahFull);});
+addEventListener('keydown',e=>{if(e.key==='Escape')playerFull(false)});
 setLang(lang);
 }
 </script>
