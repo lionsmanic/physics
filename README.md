@@ -9,6 +9,8 @@ Each unit has:
 - an interactive lab page
 - concept notes, graded practice with answers, and a lab sheet (web + printable PDF)
 
-Unit 1 (straight-line motion) is complete; the other units list their plan and are in progress.
+Unit 1 (straight-line motion) and Unit 2 (forces and motion) are complete; the other units list their plan and are in progress.
+
+Unit 2 keeps its content in `unit2/data.js` (unit page and PDFs), `unit2/scenes.js` and `unit2/timelines.js` (animation), so later units can follow the same layout: add `unitN/data.js`, load it in `index.html` and set `ready:true`.
 
 Simulations linked here are by PhET Interactive Simulations, University of Colorado Boulder. External videos belong to their channels.

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Force lab · 力的實驗室</title>
+<meta name="description" content="An interactive middle-school physics lab on forces. Choose a pull, a mass, a floor and a starting speed, predict what the box will do, then watch the force arrows, the friction graph and the v–t graph. English with a Traditional Chinese switch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6d6,#17162b);--sun:light-dark(#ffd23f,#2a2850);--ink:light-dark(#1b1b3a,#f7f3e3);--soft:light-dark(#5b5a7a,#c9c6e6);
+--card:light-dark(#ffffff,#22213d);--line:light-dark(#e8d9a6,#3b3966);--hot:#ff5a36;--teal:light-dark(#137a7a,#4fd1c5);--grid:light-dark(#efe6c8,#34325c);--blue:light-dark(#2a6fdb,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans TC","Fredoka",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Fredoka","Noto Sans TC",sans-serif;line-height:1.1;margin:0}
+.band{padding:clamp(20px,4vw,44px) max(5vw,16px)}
+.top{background:var(--sun)}
+.wrap{max-width:1100px;margin:0 auto}
+.head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+.sub{margin:.4em 0 0;font-size:19px}
+.lang{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--ink);font:600 16px "Fredoka","Noto Sans TC";padding:0 16px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--sun)}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.stage{background:var(--card);border-radius:22px;border:3px solid var(--ink);margin-top:18px;overflow:hidden}
+svg.scene{display:block;width:100%;height:auto}
+.read{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 18px;border-top:3px solid var(--ink);font-weight:700;font-size:19px}
+.read b{color:var(--hot);font-variant-numeric:tabular-nums}
+.msg{padding:12px 18px;font-size:19px;font-weight:700;min-height:2.4em;border-top:2px dashed var(--line);background:var(--bg)}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:900;font-size:19px;margin-bottom:8px}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.pick button{flex:1 1 0;font:700 17px "Noto Sans TC","Fredoka";min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:4px 8px;white-space:nowrap}
+.pick button[aria-pressed=true]{border-color:var(--ink);background:var(--sun);box-shadow:0 3px 0 var(--ink)}
+.pick svg{display:block;margin:0 auto;width:44px;height:30px}
+.go{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.big{font:900 22px "Noto Sans TC","Fredoka";min-height:60px;padding:0 28px;border-radius:18px;border:3px solid var(--ink);background:var(--hot);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.ghost{font:700 18px "Noto Sans TC";min-height:60px;padding:0 20px;border-radius:18px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.note{font-size:16px;color:var(--soft);margin:10px 0 0}
+h2{font-size:clamp(24px,4vw,32px);margin-bottom:12px}
+.formula{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:22px}
+.formula div{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:14px 18px}
+.formula b{display:block;font:600 30px "Fredoka",sans-serif;color:var(--hot)}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:17px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--ink);color:var(--sun);font-weight:700}
+td.ok{color:var(--teal);font-weight:900}
+.empty{color:var(--soft);font-size:17px}
+.think{display:grid;gap:12px}
+details{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 18px}
+summary{font-weight:700;font-size:19px;cursor:pointer;min-height:32px}
+details p{margin:.6em 0 0}
+.word{display:flex;flex-wrap:wrap;gap:10px}
+.word span{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font-weight:700}
+.word b{color:var(--hot)}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--soft);font-weight:700}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.pick button{padding:4px 10px}.pick.wrap button{flex:1 1 30%}a.lnk{color:inherit;font-weight:700}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1 data-t="title"></h1>
+    <p class="sub"><a href="../index.html#unit-2" style="color:inherit" data-t="back"></a></p>
+    <p class="sub" data-t="sub"></p>
+   </div>
+   <div class="lang" role="group" aria-label="Language"><button id="l-en" aria-pressed="true">English</button><button id="l-zh" aria-pressed="false">中文</button></div>
+  </div>
+  <div class="stage">
+   <svg class="scene" id="sv" viewBox="0 0 1000 560" role="img" aria-label="A box on a floor with force arrows, a velocity-time graph and a friction graph"></svg>
+   <div class="read"><span><span data-t="rN"></span> = <b id="rN">0</b> N</span><span><span data-t="rA"></span> = <b id="rA">0</b> m/s²</span><span><span data-t="rV"></span> = <b id="rV">0.0</b> m/s</span><span><span data-t="rT"></span> = <b id="rT">0.0</b> s</span></div>
+   <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+  <div class="ctrls">
+   <fieldset><legend data-t="lP"></legend><div class="pick wrap" id="g-P"></div></fieldset>
+   <fieldset><legend data-t="lM"></legend><div class="pick" id="g-M"></div></fieldset>
+   <fieldset><legend data-t="lS"></legend><div class="pick" id="g-S"></div></fieldset>
+   <fieldset><legend data-t="lV"></legend><div class="pick" id="g-V"></div></fieldset>
+   <fieldset><legend data-t="lG"></legend><div class="pick wrap" id="g-G"></div></fieldset>
+  </div>
+  <div class="go"><button class="big" id="go" data-t="go"></button><button class="ghost" id="reset" data-t="again"></button></div>
+  <p class="note" data-t="hint"></p>
+ </div>
+</header>
+<section class="band"><div class="wrap">
+  <h2 data-t="fh"></h2>
+  <div class="formula"><div><b>F = m a</b><span data-t="f1"></span></div><div><b>f = μ N</b><span data-t="f2"></span></div></div>
+  <div class="table"><table><thead><tr><th data-t="s0"></th><th data-t="s1"></th><th data-t="s2"></th></tr></thead><tbody id="mu"></tbody></table></div>
+  <h2 style="margin-top:28px" data-t="rec"></h2>
+  <p class="empty" id="recEmpty" data-t="recEmpty"></p>
+  <div class="table"><table class="stack" id="recTable" hidden><thead><tr><th data-t="c0"></th><th data-t="c1"></th><th data-t="c2"></th><th data-t="c3"></th><th data-t="c4"></th><th data-t="c5"></th><th data-t="c6"></th><th data-t="c7"></th><th data-t="c8"></th></tr></thead><tbody id="recBody"></tbody></table></div>
+  <div class="go"><button class="ghost" id="clear" data-t="clear" hidden></button></div>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2 data-t="ch"></h2>
+  <div class="think" id="think"></div>
+  <p class="note" data-t="foot"></p>
+  <p style="margin:18px 0 0"><a class="lnk" href="tutor.html" data-t="tut"></a> · <a class="lnk" href="animation.html" data-t="anim"></a></p>
+</div></section>
+<script>
+{
+const T={
+en:{title:'Force lab',back:'← Unit 2 page',sub:'Pull a box. Will it stay still, speed up, slow down or slide at a steady speed? Predict first, then check the forces.',rN:'net force',rA:'acceleration',rV:'velocity',rT:'time',lP:'Pull to the right (N)',lM:'Mass of the box',lS:'Floor',lV:'Starting velocity',lG:'Predict: what will the box do?',go:'Go!',again:'Back to start',hint:'Blue is your pull, orange is friction. The longer the arrow, the bigger the force. The dot on the friction graph shows where you are now.',
+fh:'Two rules the lab uses',f1:'net force = mass × acceleration',f2:'maximum static friction or kinetic friction = μ × the floor\'s push (N = m g here, g = 10 m/s²)',s0:'Floor',s1:'μ static',s2:'μ kinetic',rec:'My lab record',recEmpty:'No records yet. Each run is saved here with its forces, so you can check F = m a yourself.',c0:'Run',c1:'Floor',c2:'Mass',c3:'Pull',c4:'Start v',c5:'Friction',c6:'Net force',c7:'a',c8:'Predicted?',clear:'Clear my record',ch:'Challenges',tut:'Tutor time',anim:'Animated lesson',
+foot:'Matches Taiwan junior-high Eb-Ⅳ-4, -10 to -12 and NGSS MS-PS2-2. The model uses constant friction coefficients; real shoes and floors vary. PhET\'s Forces and Motion: Basics is a good next simulation.',
+P:v=>v+' N',S:['Perfect ice (no friction)','Wood','Carpet'],V:['At rest','6 m/s →'],G:['Stay at rest','Steady speed','Speed up','Slow down'],start:'Choose a setup, make a prediction, then press Go.',noG:'Predict first! Scientists always predict before they test.',run:'Running… watch the v–t line.',yes:'Yes',no:'No',right:'Your prediction was right! ',wrong:'Not what you predicted. ',
+o0:(P,m,f,F)=>P?`The pull (${P} N) is not more than the maximum static friction (${F} N), so friction matches it: ${f} N. Net force 0, no motion.`:'No pull and no motion: friction is 0 too. Net force 0.',
+o1:(P,f)=>`The forces cancel (${P} - ${f} = 0). Net force 0, so the velocity does not change. No extra force is needed to keep it moving.`,
+o2:(P,f,m,a)=>`Net force = ${P} - ${f} = ${P-f} N, so a = ${P-f} ÷ ${m} = ${a} m/s².`,
+o3:(P,f,m,a,st)=>`Net force = ${P} - ${f} = ${P-f} N (backward), so a = ${a} m/s².${st?' It stopped after '+st+' s.':''}`,
+vt:'v–t graph',fg:'friction vs pull (dashed: already sliding)',pull:'pull (N)',fr:'friction (N)',pl:'pull',frl:'friction',
+Q:[['On wood with the 4 kg box, find the smallest pull button that makes it slide from rest. What was friction just before?','24 N. At 20 N the box is still at rest: static friction has reached its maximum of 20 N. Once it slides, friction drops to 12 N.'],['Make the 4 kg box slide on wood at a steady speed. Which pull and which starting velocity do you need?','Start at 6 m/s and pull with 12 N. That equals kinetic friction, so the net force is 0 and the velocity stays 6 m/s. From rest, 12 N cannot even move it.'],['Choose perfect ice, 6 m/s and a pull of 0 N. What force keeps the box moving?','None. The net force is 0, so the velocity stays the same. That is inertia.'],['Test "double the mass, half the acceleration": pick perfect ice, 24 N, and try 2 kg, 4 kg and 8 kg.','a = 12, 6 and 3 m/s². Each time the mass doubles, the acceleration halves.'],['Why is it harder to start the 8 kg box than the 4 kg box on the same floor?','The heavier box presses harder on the floor (N = m g), so its maximum static friction is twice as big: 40 N instead of 20 N on wood.']]},
+zh:{title:'力的實驗室',back:'← 第二單元頁',sub:'拉一個箱子：它會不動、加速、減速，還是等速滑動？先猜，再看力的箭頭。',rN:'合力',rA:'加速度',rV:'速度',rT:'時間',lP:'向右的拉力（N）',lM:'箱子的質量',lS:'地板',lV:'起始速度',lG:'先猜：箱子會怎樣？',go:'出發！Go',again:'回到起點',hint:'藍色是拉力，橘色是摩擦力，箭頭越長力越大。摩擦力圖上的點，就是現在的狀況。',
+fh:'實驗室用的兩條規則',f1:'合力＝質量×加速度',f2:'最大靜摩擦力或動摩擦力＝μ×地板的支撐力（這裡 N＝mg，g＝10 m/s²）',s0:'地板',s1:'靜摩擦係數 μ',s2:'動摩擦係數 μ',rec:'我的實驗紀錄',recEmpty:'還沒有紀錄。每跑一次就會把力記在這裡，你可以自己驗算 F＝ma。',c0:'第幾次',c1:'地板',c2:'質量',c3:'拉力',c4:'起始速度',c5:'摩擦力',c6:'合力',c7:'a',c8:'猜對？',clear:'清除紀錄',ch:'挑戰',tut:'家教時間',anim:'教學動畫',
+foot:'對應國中自然 Eb-Ⅳ-4、-10～12 與 NGSS MS-PS2-2。模型假設摩擦係數固定，真實的鞋子和地板會有差異。接著可以玩 PhET「力和運動：基礎」。',
+P:v=>v+' N',S:['完美的冰（無摩擦）','木地板','地毯'],V:['靜止','6 m/s →'],G:['保持靜止','等速滑動','加速','減速'],start:'選好設定、先猜結果，再按「出發」。',noG:'先猜再出發！科學家都會先預測。',run:'進行中……看 v–t 圖的線。',yes:'對',no:'不對',right:'你猜對了！',wrong:'和你猜的不一樣。',
+o0:(P,m,f,F)=>P?`拉力 ${P} N 沒有超過最大靜摩擦力 ${F} N，所以摩擦力剛好也是 ${f} N，合力 0，箱子不動。`:'沒有拉力也沒有在動，摩擦力也是 0，合力 0。',
+o1:(P,f)=>`力剛好抵消（${P}－${f}＝0），合力 0，速度不變。維持運動不需要額外的力。`,
+o2:(P,f,m,a)=>`合力＝${P}－${f}＝${P-f} N，a＝${P-f}÷${m}＝${a} m/s²。`,
+o3:(P,f,m,a,st)=>`合力＝${P}－${f}＝${P-f} N（向後），a＝${a} m/s²。${st?st+' 秒後停下來。':''}`,
+vt:'v–t 圖',fg:'摩擦力和拉力（虛線：已經在滑動）',pull:'拉力 (N)',fr:'摩擦力 (N)',pl:'拉力',frl:'摩擦力',
+Q:[['木地板、4 kg 的箱子：由靜止開始，哪一個拉力按鈕最先能讓它滑動？快滑動前摩擦力多大？','24 N。用 20 N 拉時還是靜止，靜摩擦力達到最大值 20 N；一滑動，摩擦力就降到 12 N。'],['讓 4 kg 的箱子在木地板上等速滑動，要用多大的拉力和哪個起始速度？','起始 6 m/s，用 12 N 拉，剛好等於動摩擦力，合力 0，速度保持 6 m/s。如果由靜止開始，12 N 連拉都拉不動。'],['選完美的冰、6 m/s、拉力 0 N。是什麼力讓箱子一直動？','沒有力。合力是 0，速度不變，這就是慣性。'],['驗證「質量兩倍，加速度一半」：完美的冰、24 N，分別試 2、4、8 kg。','a＝12、6、3 m/s²，質量每變兩倍，加速度就變一半。'],['同樣的地板，為什麼 8 kg 的箱子比 4 kg 難拉動？','比較重的箱子壓地板更用力（N＝mg），最大靜摩擦力也變兩倍：木地板上是 40 N，不是 20 N。']]}};
+const PV=[0,10,12,20,24,40],MV=[2,4,8],SV=[[0,0],[.5,.3],[.8,.6]],VV=[0,6];
+const S={P:4,M:1,S:1,V:0,G:null,recs:[]};let lang='en';try{lang=localStorage.getItem('pah-lang')||'en'}catch(e){}
+let L,run=null,cur=null;const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow=()=>innerWidth<700;const r1=x=>+x.toFixed(2);
+const TMAX=5,XMAX=100;
+function model(){const P=PV[S.P],m=MV[S.M],N=m*10,Fs=r1(SV[S.S][0]*N),Fk=r1(SV[S.S][1]*N),v0=VV[S.V];
+ if(v0===0&&P<=Fs)return{P,m,Fs,Fk,v0,f:P,a:0,kind:0,tEnd:3,x:()=>0,v:()=>0};
+ const a=r1((P-Fk)/m);let kind=a>0?2:a<0?3:1,tEnd=TMAX,stop=0;
+ if(a<0&&v0/-a<TMAX){tEnd=v0/-a;stop=r1(tEnd)}
+ const x=t=>v0*t+a*t*t/2;if(x(tEnd)>XMAX)tEnd=a?(-v0+Math.sqrt(v0*v0+2*a*XMAX))/a:XMAX/v0;
+ return{P,m,Fs,Fk,v0,f:Fk,a,kind,tEnd,stop,x,v:t=>Math.max(0,v0+a*t)}}
+function arrow(x1,y,x2,c){const d=x2>x1?-13:13;if(Math.abs(x2-x1)<4)return'';return`<line x1="${x1}" y1="${y}" x2="${x2+d*.7}" y2="${y}" stroke="${c}" stroke-width="8"/><polygon points="${x2},${y} ${x2+d},${y-10} ${x2+d},${y+10}" fill="${c}"/>`}
+function graph(g,o){const X=v=>g.x+g.w*v/o.xm,Y=v=>g.y+g.h-g.h*v/o.ym;let s=`<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" fill="var(--card)"/>`;
+ for(let k=0;k<=o.nx;k++){const v=o.xm*k/o.nx;s+=`<line x1="${X(v)}" y1="${g.y}" x2="${X(v)}" y2="${g.y+g.h}" stroke="var(--grid)"/><text x="${X(v)}" y="${g.y+g.h+21}" font-size="16" text-anchor="middle" fill="currentColor">${r1(v)}</text>`}
+ for(let k=0;k<=o.ny;k++){const v=o.ym*k/o.ny;s+=`<line x1="${g.x}" y1="${Y(v)}" x2="${g.x+g.w}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${g.x-7}" y="${Y(v)+5}" font-size="16" text-anchor="end" fill="currentColor">${r1(v)}</text>`}
+ s+=`<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" fill="none" stroke="currentColor" stroke-width="2"/><text x="${g.x}" y="${g.y-14}" font-size="18" font-weight="700" fill="currentColor">${o.t}</text><text x="${g.x+g.w}" y="${g.y+g.h+42}" font-size="16" text-anchor="end" fill="currentColor">${o.xl}</text>`;
+ return[s,X,Y]}
+function draw(t){
+ const M=model(),n=narrow(),W=n?440:1000,H=n?880:560,live=cur!==null,tt=live?cur:0,x=M.x(tt),v=live?M.v(tt):M.v0;$('sv').setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const stopped=live&&M.stop&&tt>=M.tEnd-1e-6,moving=v>1e-9,shown=live||M.v0>0||M.P>0,f=stopped?Math.min(M.P,M.Fs):M.f,net=stopped?0:M.P-f;
+ const bw=[58,76,100][S.M],fy=n?210:190,x0=n?100:150,x1=W-(n?46:90),px=x0+(x1-x0)*x/XMAX,col=['#cfeefc','#d9a066','#c98ab0'][S.S];
+ let s=`<rect width="${W}" height="${H}" fill="var(--card)"/><rect x="0" y="${fy}" width="${W}" height="24" fill="${col}"/><line x1="0" y1="${fy}" x2="${W}" y2="${fy}" stroke="currentColor" stroke-width="3"/>`;
+ for(let m=0;m<=XMAX;m+=n?25:10){const q=x0+(x1-x0)*m/XMAX;s+=`<line x1="${q}" y1="${fy+24}" x2="${q}" y2="${fy+32}" stroke="currentColor" stroke-width="2"/><text x="${q}" y="${fy+50}" font-size="16" text-anchor="middle" fill="currentColor">${m} m</text>`}
+ s+=`<rect x="${px-bw/2}" y="${fy-bw*.8}" width="${bw}" height="${bw*.8}" fill="#e2b36b" stroke="#1b1b3a" stroke-width="3"/><text x="${px}" y="${fy-bw*.4+7}" font-size="20" font-weight="700" text-anchor="middle" fill="#1b1b3a">${M.m} kg</text>`;
+ const k=n?2.6:4.2,ay=fy-bw*.8-22;if(shown){s+=arrow(px+6,ay,px+6+M.P*k,'#2a6fdb')+arrow(px-6,ay,px-6-f*(n?1.5:3),'#ff5a36');
+  if(M.P)s+=`<text x="${Math.min(px+6,W-(n?120:150))}" y="${ay-18}" font-size="19" font-weight="700" fill="var(--blue)" text-anchor="start">${L.pl} ${M.P} N</text>`;
+  s+=`<text x="${Math.max(12,px-6)}" y="${ay-(px>(n?170:190)?18:44)}" font-size="19" font-weight="700" fill="#ff5a36" text-anchor="${px>(n?170:190)?'end':'start'}">${L.frl} ${r1(f)} N</text>`}
+ const g1=n?{x:50,y:320,w:360,h:195}:{x:70,y:300,w:380,h:200},g2=n?{x:50,y:625,w:360,h:195}:{x:570,y:300,w:380,h:200};
+ const vm=Math.max(M.v0,M.v(M.tEnd)),VM=vm<=10?10:vm<=20?20:vm<=40?40:80;let[q,X,Y]=graph(g1,{xm:TMAX,ym:VM,nx:5,ny:5,t:L.vt+'  (m/s)',xl:'t (s)'});s+=q;
+ if(live)s+=`<line x1="${X(0)}" y1="${Y(M.v0)}" x2="${X(tt)}" y2="${Y(v)}" stroke="#ff5a36" stroke-width="6" stroke-linecap="round"/>`;s+=`<circle cx="${X(live?tt:0)}" cy="${Y(v)}" r="7" fill="#ff5a36"/>`;
+ const FM=Math.max(20,Math.ceil(M.Fs*1.25/20)*20);[q,X,Y]=graph(g2,{xm:Math.max(40,FM),ym:FM,nx:4,ny:4,t:(n?L.fr:L.fg),xl:L.pull});s+=q;const PM=Math.max(40,FM);
+ s+=`<polyline points="${X(0)},${Y(0)} ${X(M.Fs)},${Y(M.Fs)} ${X(M.Fs)},${Y(M.Fk)}" fill="none" stroke="#ff5a36" stroke-width="4"/><line x1="${X(M.Fs)}" y1="${Y(M.Fk)}" x2="${X(PM)}" y2="${Y(M.Fk)}" stroke="var(--teal)" stroke-width="4"/>`;
+ if(M.v0&&M.Fk)s+=`<line x1="${X(0)}" y1="${Y(M.Fk)}" x2="${X(M.Fs)}" y2="${Y(M.Fk)}" stroke="var(--teal)" stroke-width="3" stroke-dasharray="8 6"/>`;
+ if(M.Fs)s+=`<text x="${X(M.Fs)+8}" y="${Y(M.Fs)-6}" font-size="16" font-weight="700" fill="#ff5a36">${M.Fs} N</text><text x="${X(PM)-6}" y="${Y(M.Fk)-9}" font-size="16" font-weight="700" text-anchor="end" fill="var(--teal)">${M.Fk} N</text>`;
+ s+=`<circle cx="${X(M.P)}" cy="${Y(f)}" r="8" fill="currentColor"/>`;
+ $('sv').innerHTML=s;$('sv').style.color=getComputedStyle(document.body).color;$('rN').textContent=r1(net);$('rA').textContent=stopped?0:M.a;$('rV').textContent=v.toFixed(1);$('rT').textContent=tt.toFixed(1)}
+function say(m){$('msg').textContent=m}
+function go(){if(run)return;if(S.G===null){say(L.noG);return}if(narrow())document.querySelector('.stage').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});const M=model(),t0=performance.now(),sp=reduce?1000:1;cur=0;say(L.run);
+ const step=now=>{cur=Math.min(M.tEnd,Math.max(0,(now-t0)/1000*sp));draw();if(cur<M.tEnd)run=requestAnimationFrame(step);else{run=null;fin(M)}};run=requestAnimationFrame(step)}
+function fin(M){const ok=S.G===M.kind;const why=[L.o0(M.P,M.m,M.f,M.Fs),L.o1(M.P,M.f),L.o2(M.P,M.f,M.m,M.a),L.o3(M.P,M.f,M.m,M.a,M.stop)][M.kind];S.recs.push({s:S.S,m:M.m,P:M.P,v0:M.v0,f:M.f,net:r1(M.P-M.f),a:M.a,ok});if(S.recs.length>20)S.recs.shift();save();recs();say((ok?L.right:L.wrong)+why)}
+function recs(){const h=S.recs.length>0;$('recTable').hidden=!h;$('clear').hidden=!h;$('recEmpty').hidden=h;$('recBody').innerHTML=S.recs.map((r,i)=>`<tr><td>${i+1}</td><td>${L.S[r.s]}</td><td>${r.m} kg</td><td>${r.P} N</td><td>${r.v0} m/s</td><td>${r.f} N</td><td>${r.net} N</td><td>${r.a} m/s²</td><td class="${r.ok?'ok':''}">${r.ok?L.yes:L.no}</td></tr>`).join('')}
+function save(){try{localStorage.setItem('u2-force-recs',JSON.stringify(S.recs))}catch(e){}}
+function pick(id,key,labels){const g=$(id);g.innerHTML=labels.map((o,i)=>`<button type="button" id="${id}-${i}" aria-pressed="${S[key]===i}" style="white-space:normal;line-height:1.25">${o}</button>`).join('');g.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(run)return;S[key]=i;g.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));if(key!=='G')cur=null;draw();say(L.start)})}
+function i18n(){L=T[lang];document.documentElement.lang=lang==='zh'?'zh-Hant':'en';document.querySelectorAll('[data-t]').forEach(e=>{const v=L[e.dataset.t];if(typeof v==='string')e.textContent=v});$('l-zh').setAttribute('aria-pressed',String(lang==='zh'));$('l-en').setAttribute('aria-pressed',String(lang==='en'));
+ pick('g-P','P',PV.map(L.P));pick('g-M','M',MV.map(v=>v+' kg'));pick('g-S','S',L.S);pick('g-V','V',L.V);pick('g-G','G',L.G);
+ $('mu').innerHTML=L.S.map((n,i)=>`<tr><td>${n}</td><td>${SV[i][0]}</td><td>${SV[i][1]}</td></tr>`).join('');$('think').innerHTML=L.Q.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');draw();recs();say(L.start)}
+function setLang(l){lang=l;try{localStorage.setItem('pah-lang',l)}catch(e){}i18n()}
+try{const r=JSON.parse(localStorage.getItem('u2-force-recs')||'[]');if(Array.isArray(r))S.recs=r}catch(e){}
+$('l-zh').onclick=()=>setLang('zh');$('l-en').onclick=()=>setLang('en');$('go').onclick=go;$('reset').onclick=()=>{if(run){cancelAnimationFrame(run);run=null}cur=null;draw();say(L.start)};
+$('clear').onclick=()=>{S.recs=[];save();recs()};
+addEventListener('resize',()=>{if(!run)draw()});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>draw());
+i18n();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+1
+00:00:00,000 --> 00:00:07,950
+A force is a push or a pull. It has a size and a direction, so we draw it as an arrow.
+
+2
+00:00:08,000 --> 00:00:16,950
+A force can start something moving, stop it, speed it up, slow it down, turn it, or change its shape.
+
+3
+00:00:17,000 --> 00:00:25,108
+We measure force in newtons, written N. Holding up a small apple takes about 1 newton.
+
+4
+00:00:25,158 --> 00:00:34,108
+Two children pull a cart. One pulls right with 30 newtons. The other pulls left with 20 newtons.
+
+5
+00:00:34,158 --> 00:00:44,108
+Same direction, add. Opposite directions, subtract. The net force is 10 newtons to the right, so the cart speeds up to the right.
+
+6
+00:00:44,158 --> 00:00:52,108
+If both pull with 20 newtons, the net force is zero. The forces are balanced, and the resting cart stays at rest.
+
+7
+00:00:52,158 --> 00:01:03,108
+Slide a puck at 6 meters per second. On carpet it soon stops. On wood it goes farther. On ice, much farther.
+
+8
+00:01:03,158 --> 00:01:12,108
+What if there were no friction at all? With zero net force, it would keep going straight at the same speed, forever.
+
+9
+00:01:12,158 --> 00:01:22,108
+Moving things don't need a force to keep moving. They need a force to change. That is Newton's first law, and the habit is called inertia.
+
+10
+00:01:22,158 --> 00:01:31,108
+Push a box with 10 newtons. It does not move, because friction pushes back with exactly 10 newtons.
+
+11
+00:01:31,158 --> 00:01:42,108
+Push with 20 newtons and friction grows to 20. The box is just about to slide. This is the maximum static friction.
+
+12
+00:01:42,158 --> 00:01:52,108
+Push a little harder and it slides. Friction drops to about 12 newtons and stays there. This is kinetic friction.
+
+13
+00:01:52,158 --> 00:02:01,108
+Same net force, two carts. The 2 kilogram cart and the 4 kilogram cart each feel 8 newtons.
+
+14
+00:02:01,158 --> 00:02:11,108
+The light cart gains 4 meters per second every second. The heavy cart gains only 2. More mass means more inertia.
+
+15
+00:02:11,158 --> 00:02:22,108
+Newton's second law says it in one line: net force equals mass times acceleration. 8 equals 2 times 4, and 8 equals 4 times 2.
+
+16
+00:02:22,158 --> 00:02:31,108
+Two skaters push each other on ice with no friction. Each one feels the same size push, in opposite directions.
+
+17
+00:02:31,158 --> 00:02:42,108
+That is Newton's third law. Forces come in pairs: equal in size, opposite in direction, and acting on two different objects.
+
+18
+00:02:42,158 --> 00:02:54,108
+The lighter skater speeds up more. A rocket works the same way: it pushes gas down, and the gas pushes the rocket up.

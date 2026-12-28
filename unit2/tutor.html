@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutor time · 家教時間 — Forces and motion</title>
+<meta name="description" content="After the Unit 2 animation: a step-by-step tutor that helps you build your own mindmap and read the concept notes, with check questions and links to practice. English with Chinese.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6d6,#17162b);--sun:light-dark(#ffd23f,#2a2850);--ink:light-dark(#1b1b3a,#f7f3e3);--soft:light-dark(#5b5a7a,#c9c6e6);--card:light-dark(#ffffff,#22213d);--line:light-dark(#e8d9a6,#3b3966);--hot:#ff5a36;--teal:light-dark(#137a7a,#4fd1c5);--okbg:light-dark(#dff3ef,#1d3a3a);--nobg:light-dark(#ffe3dc,#3f2420)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans TC","Fredoka",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:"Fredoka","Noto Sans TC",sans-serif;line-height:1.15;margin:0}
+.top{background:var(--sun);padding:16px max(5vw,16px)}
+.bar{max-width:1100px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{font:600 22px "Fredoka","Noto Sans TC";text-decoration:none}
+.seg{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 16px "Fredoka","Noto Sans TC";padding:0 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--sun)}
+main{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px) max(5vw,16px) 60px}
+.crumb{font-weight:700;display:inline-block;margin-bottom:8px}
+.intro h1{font-size:clamp(30px,5.5vw,46px)}
+.intro p{margin:.4em 0 0;color:var(--soft)}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 6px}
+.lv button{min-height:58px;line-height:1.2;font:700 16px "Noto Sans TC","Fredoka";border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.lv button[aria-pressed=true]{background:var(--hot);color:#fff}
+.lv small{font-weight:600}
+section.blk{margin-top:30px}
+section.blk>h2{font-size:clamp(24px,4vw,32px);margin-bottom:4px}
+.lead{color:var(--soft);margin:0 0 12px}
+.coach{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:14px 16px}
+.coach svg{flex:none;width:64px;height:64px}
+.say{flex:1}
+.say .m{font-size:19px;font-weight:700;margin:0}
+.say .s{font-size:16px;color:var(--soft);margin:.2em 0 0}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:12px}
+textarea{width:100%;min-height:84px;font:18px/1.5 "Noto Sans TC",system-ui,sans-serif;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus{outline:3px solid var(--hot);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 17px "Noto Sans TC","Fredoka",sans-serif;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--hot);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.linkbtn{border:0;background:none;color:var(--teal);font:700 16px "Noto Sans TC",sans-serif;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:44px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.hint{background:var(--bg);border-left:6px solid var(--teal);border-radius:10px;padding:8px 12px;margin-top:10px}
+.keys{margin:.4em 0 0;padding-left:1.2em}
+.keys li{margin:4px 0}
+.self{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.self button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.prog{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:10px 0 0}
+.prog div{height:100%;background:var(--hot);width:0;transition:width .3s}
+.steplbl{font-weight:700;color:var(--soft);font-size:15px;margin-top:6px}
+/* the live map */
+.map{margin-top:12px;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:8px}
+.map svg{display:block;width:100%;height:auto}
+.mtxt{font-family:"Noto Sans TC","Fredoka",sans-serif}
+.tree{display:none;margin-top:12px}
+.tree .ctr{background:var(--ink);color:var(--card);border-radius:16px;padding:10px 14px;font:700 20px "Noto Sans TC","Fredoka";text-align:center}
+.tree .br{border:3px solid;border-radius:16px;padding:8px 12px;margin-top:8px;background:var(--card)}
+.tree .br.wait{border-style:dashed;color:var(--soft)}
+.tree .br b{font-size:18px}
+.tree ul{margin:.2em 0 0;padding-left:1.2em}
+@media (max-width:700px){.map{display:none}.tree{display:block}.coach svg{width:48px;height:48px}.say .m{font-size:18px}}
+/* reading */
+.where{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700}
+.where .tag{background:var(--ink);color:var(--card);border-radius:999px;padding:2px 12px;font-size:15px}
+.quote{background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;margin-top:10px}
+.quote .s{color:var(--soft);font-size:16px;margin:.3em 0 0}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opts button{gap:10px;text-align:left;justify-content:flex-start;min-height:48px;padding:8px 14px;line-height:1.35;font-weight:600}
+.opts button.ok{border-color:var(--teal);background:var(--okbg)}
+.opts button.no{border-color:var(--hot);background:var(--nobg)}
+.fb{font-weight:700;margin:.5em 0 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--ink);color:var(--sun)}
+.scroll{overflow-x:auto}
+.done{background:var(--okbg);border:2px solid var(--teal);border-radius:16px;padding:12px 16px;margin-top:12px}
+.muted{color:var(--soft);font-size:16px}
+footer{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--soft);font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+@media print{.top,.lv,.noprint,footer,#read,.coach,.panel,.prog,.steplbl{display:none!important}body{background:#fff;color:#000}.map{display:block!important;border-color:#000}.tree{display:none!important}#mmcompare{display:block!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+ <a class="brand" href="../index.html#unit-2">Physics at Home · 在家學物理</a>
+ <div class="row" style="margin:0">
+  <div class="seg" role="group" aria-label="Language"><button id="l-en" aria-pressed="true">English</button><button id="l-zh" aria-pressed="false">中文</button></div>
+  <button class="btn" id="voice" aria-pressed="false" style="min-height:44px">🗣 <span id="voice-t">Read aloud: off</span></button>
+ </div>
+</div></header>
+<main>
+ <a class="crumb" href="../index.html#unit-2" id="crumb">← Unit 2 · Forces and motion</a>
+ <div class="intro"><h1 id="h1">Tutor time · 家教時間</h1><p id="introP"></p></div>
+ <div class="lv" role="group" aria-label="Level 層級"><button id="lv-0" aria-pressed="true">Level 1 · Intro<br><small>第 1 層 入門</small></button><button id="lv-1" aria-pressed="false">Level 2 · Core<br><small>第 2 層 核心</small></button><button id="lv-2" aria-pressed="false">Level 3 · Challenge<br><small>第 3 層 挑戰</small></button></div>
+ <p class="muted noprint" id="watchFirst"></p>
+
+ <section class="blk" id="mindmap">
+  <h2 id="mmH"></h2>
+  <p class="lead" id="mmLead"></p>
+  <div class="coach noprint" id="mmCoach"></div>
+  <div class="prog noprint"><div id="mmProg"></div></div>
+  <p class="steplbl noprint" id="mmStep"></p>
+  <div class="panel noprint" id="mmPanel"></div>
+  <div class="map" aria-hidden="true"><svg id="mmSvg" viewBox="0 0 1200 760" role="img"></svg></div>
+  <div class="tree" id="mmTree"></div>
+  <div id="mmcompare" hidden></div>
+ </section>
+
+ <section class="blk" id="read">
+  <h2 id="rdH"></h2>
+  <p class="lead" id="rdLead"></p>
+  <div class="coach" id="rdCoach"></div>
+  <div class="prog"><div id="rdProg"></div></div>
+  <p class="steplbl" id="rdStep"></p>
+  <div class="panel" id="rdPanel"></div>
+ </section>
+ <p class="sr" id="live" aria-live="polite"></p>
+</main>
+<footer id="foot"></footer>
+<script>
+{
+/* ---------- content ---------- */
+const COLORS=['#ff5a36','#137a7a','#6b5bd6','#c98a00','#2a6fdb','#3a8f3a'];
+const F='files/';
+/* A mindmap per level. Each branch: a question the tutor asks, a hint, and the key ideas (nodes) revealed after the child tries. */
+const MM=[
+{center:['Forces and motion','力與運動'],
+ branches:[
+  {t:['What is a force?','力是什麼？'],q:['Branch 1. What is a force, how do we draw it, and what can it do? Write any words you remember.','第 1 枝：力是什麼？怎麼畫？能讓東西發生什麼改變？把記得的詞寫下來。'],h:['Think of the child pushing the cart, and the six little pictures.','想想推車的小朋友，還有那六張小圖。'],
+   n:[['push or pull, drawn as an arrow','推或拉，用箭頭表示'],['size and direction','有大小和方向'],['unit: newton (N)','單位：牛頓（N）'],['starts, stops, turns, bends','開始、停止、轉彎、變形']]},
+  {t:['Net force','合力'],q:['Branch 2. Two children pulled the cart in opposite directions. How did we find the net force?','第 2 枝：兩個小朋友往反方向拉車，我們怎麼算合力？'],h:['30 newtons to the right, 20 newtons to the left.','向右 30 牛頓，向左 20 牛頓。'],
+   n:[['same direction: add','同方向：相加'],['opposite: subtract','反方向：相減'],['30 − 20 = 10 N right','30－20＝10 N 向右'],['balanced = net force 0','力平衡＝合力為 0']]},
+  {t:['Inertia','慣性'],q:['Branch 3. What happens to a moving puck if there is no friction at all? What is this idea called?','第 3 枝：完全沒有摩擦時，滑動的圓盤會怎樣？這個概念叫什麼？'],h:['Carpet, wood, ice, and then no friction.','地毯、木板、冰，最後是沒有摩擦。'],
+   n:[['net force 0 → motion stays','合力 0 → 運動不變'],['no force needed to keep moving','維持運動不需要力'],['more mass = more inertia','質量越大，慣性越大']]},
+  {t:['Friction','摩擦力'],q:['Branch 4. We pushed a box harder and harder. What did friction do before it slid, and after?','第 4 枝：我們越來越用力推箱子，滑動前和滑動後，摩擦力各是怎樣？'],h:['The graph went up, then dropped.','圖上的線先往上，然後掉下來。'],
+   n:[['static friction = your push','靜摩擦力＝你的推力'],['maximum 20 N, then it slides','最大 20 N，之後滑動'],['kinetic: smaller, 12 N','動摩擦：比較小，12 N']]},
+  {t:['F = m a','F＝m a'],q:['Branch 5. The same push moved a light cart and a heavy cart. What was different, and what is the formula?','第 5 枝：同樣的力推輕的車和重的車，有什麼不同？公式是什麼？'],h:['8 newtons on 2 kilograms, and 8 newtons on 4 kilograms.','8 牛頓推 2 公斤，8 牛頓推 4 公斤。'],
+   n:[['net force = mass × acceleration','合力＝質量×加速度'],['8 N on 2 kg → 4 m/s²','8 N 推 2 kg → 4 m/s²'],['8 N on 4 kg → 2 m/s²','8 N 推 4 kg → 2 m/s²']]},
+  {t:['Action & reaction','作用與反作用'],q:['Branch 6. Two skaters pushed each other. What do we know about the two forces?','第 6 枝：兩個人在冰上互推，這兩個力有什麼關係？'],h:['Same or different size? Same or different object?','大小一樣嗎？作用在同一個物體上嗎？'],
+   n:[['equal and opposite','大小相等、方向相反'],['on two different objects','作用在兩個不同物體'],['rocket pushes gas, gas pushes rocket','火箭推氣體，氣體推火箭']]}],
+ links:[[1,3,['push − friction = net force','推力－摩擦力＝合力']],[2,4,['more mass → more inertia','質量大＝慣性大']]],
+ linkQ:['Last step: draw arrows between two branches that are connected, and say why. Where does mass show up twice?','最後一步：在有關係的兩枝之間畫箭頭，說說為什麼。「質量」在哪兩枝都出現了？']},
+{center:['Solving force problems','解力的問題'],
+ branches:[
+  {t:['Free-body diagram','受力圖'],q:['Branch 1. What do you draw first in a force problem? What did we find for the 5 kilogram box?','第 1 枝：解力的問題，第一步畫什麼？5 公斤的箱子算出了什麼？'],h:['The object alone, and four arrows.','只畫物體，加上四個箭頭。'],
+   n:[['draw the object alone','只畫這個物體'],['every force ON it','它受到的每個力'],['up–down, then left–right','先算上下，再算左右'],['a = 20 ÷ 5 = 4 m/s²','a＝20÷5＝4 m/s²']]},
+  {t:['Two graphs','兩張圖'],q:['Branch 2. We drew acceleration against force, and acceleration against mass. What shape was each one?','第 2 枝：我們畫了「加速度和力」、「加速度和質量」兩張圖，各是什麼形狀？'],h:['One was a straight line, one was a curve.','一條是直線，一條是曲線。'],
+   n:[['force × 2 → a × 2 (straight line)','力兩倍 → a 兩倍（直線）'],['mass × 2 → a ÷ 2 (curve)','質量兩倍 → a 一半（曲線）'],['slope of a–F = 1 ÷ m','a–F 圖斜率＝1÷m']]},
+  {t:['Friction numbers','摩擦力的數字'],q:['Branch 3. The 4 kilogram box: maximum static friction 20, kinetic 12. What happens when you pull with 10? With 24? With 12 while it slides?','第 3 枝：4 公斤的箱子，最大靜摩擦 20、動摩擦 12。拉 10 會怎樣？24 呢？滑動中拉 12 呢？'],h:['Find the friction first, then the net force.','先找摩擦力，再算合力。'],
+   n:[['pull 10: friction 10, at rest','拉 10：摩擦 10，不動'],['pull 24: net 12, a = 3','拉 24：合力 12，a＝3'],['sliding, pull 12: steady','滑動中拉 12：等速']]},
+  {t:['v–t graph → force','v–t 圖 → 合力'],q:['Branch 4. How do you get the net force from a v–t graph? What does the flat part mean?','第 4 枝：怎麼從 v–t 圖找合力？水平的部分代表什麼？'],h:['Slope first, then multiply by the mass.','先找斜率，再乘質量。'],
+   n:[['slope = a','斜率＝a'],['net force = m × slope','合力＝m×斜率'],['flat: net force 0','水平：合力 0'],['going down: force backward','往下：力向後']]},
+  {t:['Which pair?','哪一種「一對」？'],q:['Branch 5. How do you tell balanced forces from an action–reaction pair?','第 5 枝：怎麼分辨「平衡的兩力」和「作用力與反作用力」？'],h:['Count the objects. Then swap the names.','數一數有幾個物體，再把名字對調。'],
+   n:[['balanced: on ONE object','平衡力：同一個物體'],['pair: on TWO objects','作用反作用：兩個物體'],['swap: Earth pulls book, book pulls Earth','對調：地球拉書、書拉地球']]},
+  {t:['Weight and units','重量與單位'],q:['Branch 6. How do we get weight from mass? What is one newton made of?','第 6 枝：怎麼由質量算重量？1 牛頓是什麼意思？'],h:['5 kilograms weighed 50 newtons.','5 公斤的重量是 50 牛頓。'],
+   n:[['W = m g, g ≈ 10 m/s²','W＝m g，g≈10 m/s²'],['mass in kg, weight in N','質量 kg，重量 N'],['1 N = 1 kg·m/s²','1 N＝1 kg·m/s²']]}],
+ links:[[1,3,['both use slope','都用到斜率']],[2,4,['friction pairs too','摩擦力也成對']]],
+ linkQ:['Last step: which two branches both use the idea of slope? Draw an arrow and write the word slope on it.','最後一步：哪兩枝都用到「斜率」？畫一條箭頭，把「斜率」寫在上面。']},
+{center:['Challenge tools','挑戰工具'],
+ branches:[
+  {t:['Elevator','電梯'],q:['Branch 1. When does the scale in an elevator read more than your weight, and when less?','第 1 枝：電梯裡的體重計，什麼時候讀數比體重大？什麼時候比較小？'],h:['600, 500, 400 newtons.','600、500、400 牛頓。'],
+   n:[['scale = m (g + a)','磅秤＝m(g＋a)'],['a up: feel heavy, 600 N','a 向上：變重 600 N'],['a down: feel light, 400 N','a 向下：變輕 400 N'],['steady: normal, 500 N','等速：正常 500 N']]},
+  {t:['Connected carts','相連的車'],q:['Branch 2. Two carts are tied together. What are the two steps?','第 2 枝：兩台車綁在一起，解題的兩個步驟是什麼？'],h:['First the whole, then one part.','先看整體，再看其中一個。'],
+   n:[['1. whole: a = 12 ÷ 6 = 2','先看整體：a＝12÷6＝2'],['2. one cart: T = 2 × 2 = 4 N','再看一台：T＝2×2＝4 N'],['the rope is not 12 N','繩子的力不是 12 N']]},
+  {t:['Hanging weight','吊著的重物'],q:['Branch 3. A hanging weight pulls a cart. Which mass goes into F equals m a? Why is the string force less than 20?','第 3 枝：重物拉小車，F＝ma 的質量要用哪個？為什麼細線的力小於 20？'],h:['How many kilograms are speeding up?','一共有幾公斤在加速？'],
+   n:[['20 N moves 2 + 3 = 5 kg','20 N 帶動 2＋3＝5 kg'],['a = 4 m/s²','a＝4 m/s²'],['string = 3 × 4 = 12 N','細線＝3×4＝12 N']]},
+  {t:['Friction coefficient','摩擦係數'],q:['Branch 4. How do we write friction with a formula? What happened to the mass when the car braked?','第 4 枝：摩擦力怎麼寫成公式？汽車煞車時，質量到哪裡去了？'],h:['Greek letter mu.','希臘字母 μ。'],
+   n:[['friction = μ × N','摩擦力＝μ×N'],['flat ground: N = m g','平地：N＝m g'],['braking a = μ g','煞車 a＝μ g'],['the mass cancels','質量消掉']]},
+  {t:['Ramp','斜面'],q:['Branch 5. How much of the weight pulls a box down a ramp with no friction?','第 5 枝：光滑斜面上，重量有多少會把箱子往下拉？'],h:['The ramp was 5 meters long and 3 meters high.','斜面長 5 公尺、高 3 公尺。'],
+   n:[['share = height ÷ length','比例＝高÷斜面長'],['a = 10 × 3/5 = 6 m/s²','a＝10×3/5＝6 m/s²'],['check: flat 0, vertical 10','檢查：水平 0，垂直 10']]},
+  {t:['Three habits','三個習慣'],q:['Branch 6. What three habits help with force questions?','第 6 枝：解力的題目有哪三個好習慣？'],h:['Before, during and after.','開始前、過程中、算完後。'],
+   n:[['draw the forces first','先畫受力圖'],['choose the object','選好物體'],['check an extreme case','用極端情況檢查']]}],
+ links:[[1,2,['whole first, then one part','先整體，再個別']],[2,4,['only part of g','都只有一部分的 g']]],
+ linkQ:['Last step: where did we use "whole first, then one part"? Draw arrows between the branches that use it.','最後一步：哪些地方用到「先看整體，再看其中一個」？把它們用箭頭連起來。']}];
+
+/* Guided reading per level: where in the handout, a short excerpt, what the tutor asks, and a check question. */
+const NOTESPDF=F+'unit2-concept-notes.pdf',PBPDF=F+'unit2-physicsbowl-style.pdf';
+const pg=(n,a,b)=>[`Concept notes · page ${n} · ${a}`,`概念講義 第 ${n} 頁・${b}`];
+const RD=[
+[
+ {w:pg(1,'Big idea','核心概念'),pdf:NOTESPDF+'#page=1',web:'note-big',x:['If the forces on an object do not cancel, its motion changes. If they cancel, its motion stays exactly as it is.','物體受到的力如果沒有互相抵消，運動就會改變；如果剛好抵消，運動狀態就不變。'],
+  say:['Open the concept notes to page 1 and read the big idea out loud. Which word tells you the forces add up to nothing?','打開概念講義第 1 頁，把核心概念念出來。哪個詞告訴你力加起來等於沒有？'],
+  q:['The forces on a moving ball cancel exactly. What does the ball do?','滾動中的球受到的力剛好抵消，球會怎樣？'],o:[['It stops at once','馬上停下來'],['It slows down','慢慢變慢'],['It keeps the same speed in a straight line','保持同樣速度直直前進'],['It speeds up','越來越快']],a:2,why:['When the forces cancel, the motion does not change. It was moving, so it keeps moving.','力抵消，運動就不變。它本來在動，所以繼續動。']},
+ {w:pg(1,'Key words','關鍵詞'),pdf:NOTESPDF+'#page=1',web:'words',x:['static friction 靜摩擦力 — friction while the object is not sliding','static friction 靜摩擦力：物體還沒滑動時的摩擦力'],
+  say:['Find the key words table. Read each English word and its Chinese word, then cover one side and test yourself.','找到關鍵詞表，英文和中文各念一次，再遮住一邊考自己。'],
+  q:['Which word means "the total of all the forces on an object"?','哪個詞的意思是「物體受到的所有力加起來」？'],o:[['inertia 慣性','inertia 慣性'],['net force 合力','net force 合力'],['weight 重量','weight 重量'],['kinetic friction 動摩擦力','kinetic friction 動摩擦力']],a:1,why:['Net means what is left after you add and subtract. The net force is the one that counts.','合力就是加減之後剩下的力，決定運動的是合力。']},
+ {w:pg(1,'Force and net force','力與合力'),pdf:NOTESPDF+'#page=1',web:'note-net',x:['Same direction: add. Opposite directions: subtract. 30 N right and 20 N left give a net force of 10 N right.','同方向相加，反方向相減。向右 30 N、向左 20 N，合力是向右 10 N。'],
+  say:['Look at the two arrows in the picture. Say the size and the direction of each one, then the net force.','看圖上的兩個箭頭，說出每個力的大小和方向，再說合力。'],
+  q:['A sled is pulled 50 N forward, and friction is 35 N backward. What is the net force?','雪橇向前被拉 50 N，摩擦力向後 35 N，合力是多少？'],o:[['85 N forward','向前 85 N'],['15 N backward','向後 15 N'],['0 N','0 N'],['15 N forward','向前 15 N']],a:3,why:['Opposite directions, so subtract: 50 − 35 = 15 N, toward the bigger force.','反方向相減：50－35＝15 N，方向跟比較大的力一樣。']},
+ {w:pg(2,'Inertia','慣性'),pdf:NOTESPDF+'#page=2',web:'note-inertia',x:['A sliding puck stops because friction acts on it, not because its push "runs out".','滑動的圓盤會停，是因為有摩擦力，不是「推力用完了」。'],
+  say:['Read the part on inertia. Then tell me, in your own words, why a rolling ball on grass stops.','讀慣性那一段，再用自己的話告訴我：草地上滾動的球為什麼會停？'],
+  q:['A spacecraft far from everything turns its engine off while moving. What happens?','太空船在遠離一切的地方航行，關掉引擎後會怎樣？'],o:[['It keeps moving at the same velocity','以同樣的速度一直前進'],['It slowly stops','慢慢停下來'],['It stops at once','馬上停下來'],['It turns around','掉頭回來']],a:0,why:['No friction and no other force: the net force is zero, so the velocity stays the same.','沒有摩擦、沒有其他力，合力為零，速度不變。']},
+ {w:pg(2,'Friction','摩擦力'),pdf:NOTESPDF+'#page=2',web:'note-friction',x:['Static friction matches your push, up to a maximum. … Push with 10 N: friction is 10 N. Push with 24 N: it slides and friction is 12 N.','靜摩擦力會剛好等於你的推力，直到最大值。……推 10 N，摩擦力是 10 N；推 24 N，箱子滑動，摩擦力是 12 N。'],
+  say:['Put your finger on the friction graph. Move it from left to right and tell me what friction is doing.','把手指放在摩擦力的圖上，從左往右移動，告訴我摩擦力怎麼變。'],
+  q:['The 4 kg box in the notes is pushed with 15 N and does not move. How big is friction?','用 15 N 推講義裡那個 4 kg 的箱子，它不動。摩擦力多大？'],o:[['20 N','20 N'],['12 N','12 N'],['15 N','15 N'],['0 N','0 N']],a:2,why:['It is not moving, so the net force is 0 and friction matches the push: 15 N. The 20 N is only the maximum.','箱子不動，合力為 0，摩擦力等於推力 15 N；20 N 只是最大值。']},
+ {w:pg(3,'Force, mass and acceleration','力、質量與加速度'),pdf:NOTESPDF+'#page=3',web:'note-second',x:['Example: a net force of 20 N on 5 kg gives a = 20 ÷ 5 = 4 m/s².','例：5 kg 受合力 20 N，a＝20÷5＝4 m/s²。'],
+  say:['Read the box with the formula. Which letter means the net force, which one the mass, and which one the acceleration?','讀公式那一框。哪個字母是合力，哪個是質量，哪個是加速度？'],
+  q:['A 10 kg wagon feels a net force of 30 N. What is its acceleration?','10 kg 的推車受到 30 N 的合力，加速度是多少？'],o:[['300 m/s²','300 m/s²'],['3 m/s²','3 m/s²'],['0.33 m/s²','0.33 m/s²'],['20 m/s²','20 m/s²']],a:1,why:['a = F ÷ m = 30 ÷ 10 = 3 m/s².','a＝F÷m＝30÷10＝3 m/s²。']},
+ {w:pg(4,'Action and reaction','作用力與反作用力'),pdf:NOTESPDF+'#page=4',web:'note-third',x:['The two forces act on two different objects, so they never cancel each other.','這兩個力作用在兩個不同的物體上，所以不會互相抵消。'],
+  say:['Read about action and reaction. Then push gently on the table. What pushes back on your hand?','讀作用力與反作用力，再輕輕推一下桌子。是什麼在推你的手？'],
+  q:['You push a wall with 40 N. What force does the wall put on you?','你用 40 N 推牆，牆對你的力是多少？'],o:[['0 N, walls cannot push','0 N，牆不會推'],['less than 40 N','小於 40 N'],['40 N, back toward you','40 N，朝你推回來'],['more than 40 N','大於 40 N']],a:2,why:['Third law: equal size, opposite direction. The two forces act on two objects, the wall and you.','第三定律：大小相等、方向相反，分別作用在牆和你身上。']}],
+[
+ {w:pg(3,'Weight and free-body diagrams','重量與受力圖'),pdf:NOTESPDF+'#page=3',web:'note-fbd',x:['To solve a problem, draw the object alone with every force ON it, then find the net force up–down and left–right.','解題時只畫這個物體，把「它受到」的每個力畫上去，再分別算上下、左右的合力。'],
+  say:['Copy the free-body diagram onto your paper. Name each arrow before you write its number.','把受力圖抄到紙上，每個箭頭先說名字，再寫數字。'],
+  q:['A 3 kg book rests on a table. How hard does the table push up? (g = 10 m/s²)','3 kg 的書靜放在桌上，桌子向上撐的力多大？（g＝10 m/s²）'],o:[['3 N','3 N'],['0 N','0 N'],['30 N','30 N'],['60 N','60 N']],a:2,why:['The weight is 3 × 10 = 30 N down. The book is at rest, so the table pushes 30 N up.','重量 3×10＝30 N 向下；書靜止，所以桌子向上撐 30 N。']},
+ {w:pg(3,'The two graphs','兩張圖'),pdf:NOTESPDF+'#page=3',web:'note-graphs',x:['a–F graph: a straight line through zero; its slope is 1 ÷ m, so a steeper line means a lighter object.','a–F 圖是通過原點的斜直線，斜率＝1÷m，越陡代表質量越小。'],
+  say:['Find the graph of acceleration against force. Read one point on the line, then work out the mass from it.','找到加速度和力的圖，讀出線上的一個點，再算出質量。'],
+  q:['On an a–F graph (F is the net force), a straight line from zero passes through (6 N, 2 m/s²). What is the mass?','a–F 圖（F 是合力）上，有一條從原點出發的直線通過 (6 N, 2 m/s²)，質量是多少？'],o:[['12 kg','12 kg'],['3 kg','3 kg'],['0.33 kg','0.33 kg'],['4 kg','4 kg']],a:1,why:['m = F ÷ a = 6 ÷ 2 = 3 kg.','m＝F÷a＝6÷2＝3 kg。']},
+ {w:pg(4,'Force from a v–t graph','從 v–t 圖找合力'),pdf:NOTESPDF+'#page=4',web:'note-graphs',x:['v–t graph: the slope is a, and m × a is the net force. A flat v–t line means the net force is zero, even at high speed.','v–t 圖的斜率是加速度，再乘質量就是合力。v–t 圖水平，代表合力為零，就算速度很快也一樣。'],
+  say:['Read this part slowly. The last sentence surprises many people. Read it twice.','慢慢讀這一段，最後一句很多人都會覺得意外，念兩次。'],
+  q:['A 2 kg cart goes from 0 to 6 m/s in 3 s at a steady rate. What is the net force?','2 kg 的小車在 3 秒內從 0 均勻加速到 6 m/s，合力多大？'],o:[['12 N','12 N'],['1 N','1 N'],['4 N','4 N'],['36 N','36 N']],a:2,why:['Slope: a = 6 ÷ 3 = 2 m/s². Net force = 2 × 2 = 4 N.','斜率 a＝6÷3＝2 m/s²，合力＝2×2＝4 N。']},
+ {w:pg(4,'Common mistakes','常見錯誤'),pdf:NOTESPDF+'#page=4',web:'note-traps',x:['"Friction is always the maximum." No: static friction only matches the push.','「摩擦力就是最大靜摩擦力。」錯：靜摩擦力只會等於推力。'],
+  say:['Read the four common mistakes. Be honest: which one would have fooled you last week?','讀四個常見錯誤。老實說，上星期的你會被哪一個騙到？'],
+  q:['Which sentence is TRUE?','哪一句是對的？'],o:[['A moving object always has a force pushing it forward','運動中的物體一定有向前的力'],['Action and reaction cancel each other','作用力和反作用力會互相抵消'],['F = m a works with any one of the forces','F＝ma 用其中任何一個力都行'],['A net force is needed to change motion','要改變運動，合力就不能是零']],a:3,why:['Forces change motion. The other three are the classic mistakes on the page.','力是用來改變運動的。其他三句就是講義上的經典錯誤。']},
+ {w:pg(5,'中文講義（會考用詞）','中文講義（會考用詞）'),pdf:NOTESPDF+'#page=5',web:'note-zh',x:['【摩擦力】物體靜止時，靜摩擦力的大小等於外力，方向相反；快要滑動時達到最大靜摩擦力。','【摩擦力】物體靜止時，靜摩擦力的大小等於外力，方向相反；快要滑動時達到最大靜摩擦力。'],
+  say:['Now read the Chinese notes out loud. Circle the words for static friction, kinetic friction and net force.','現在用中文念「中文講義」，把靜摩擦力、動摩擦力、合力圈起來。'],
+  q:['用 6 N 的水平力推桌上的木塊，木塊靜止不動。木塊所受的摩擦力大小為何？','用 6 N 的水平力推桌上的木塊，木塊靜止不動。木塊所受的摩擦力大小為何？'],o:[['0 N','0 N'],['小於 6 N','小於 6 N'],['等於 6 N','等於 6 N'],['大於 6 N','大於 6 N']],a:2,why:['The block is at rest, so the net force is zero and static friction equals the push, 6 N.','木塊靜止，合力為零，靜摩擦力等於外力 6 N。']},
+ {w:pg(5,'中文閱讀','中文閱讀'),pdf:NOTESPDF+'#page=5',web:'note-zh',x:['太空船關掉引擎之後，如果沒有受到其他的力，就會保持原來的速度一直前進。','太空船關掉引擎之後，如果沒有受到其他的力，就會保持原來的速度一直前進。'],
+  say:['Read the Chinese passage slowly. Write your answers to its two questions on the page before you check here.','慢慢讀「中文閱讀」，先在講義上寫下兩題的答案，再來這裡對答案。'],
+  q:['公車突然開動時，站著的乘客會往哪個方向倒？','公車突然開動時，站著的乘客會往哪個方向倒？'],o:[['向前','向前'],['向後','向後'],['不會倒','不會倒'],['向上','向上']],a:1,why:['The feet move forward with the bus, but the body tends to stay at rest: backward. That is inertia.','腳跟著車向前，身體因慣性想保持靜止，所以向後倒。']}],
+[
+ {w:['Unit page · Level 3 toolkit · F(net) = m a','單元頁・進階工具箱・F(net)＝m a'],pdf:PBPDF,web:'toolkit',x:['F(net) = m a: one object or the whole system','F(net)＝m a：單一物體或整體都可以用'],
+  say:['Open the toolkit. Read the first row. When would you use the whole system, and when just one object?','打開進階工具箱，讀第一列。什麼時候看整體？什麼時候只看一個物體？'],
+  q:['A 10 N pull moves two boxes tied together, 3 kg in front and 2 kg behind, with no friction. What is the rope force between them?','用 10 N 拉綁在一起的兩個箱子，前面 3 kg、後面 2 kg，沒有摩擦。中間繩子的力多大？'],o:[['2 N','2 N'],['4 N','4 N'],['6 N','6 N'],['10 N','10 N']],a:1,why:['Whole: a = 10 ÷ 5 = 2 m/s². Back box alone: 2 × 2 = 4 N.','整體：a＝10÷5＝2；只看後面的箱子：2×2＝4 N。']},
+ {w:['Unit page · Level 3 toolkit · elevator','單元頁・進階工具箱・電梯'],pdf:PBPDF,web:'toolkit',x:['scale reading = m (g + a): a is + when it points up','磅秤讀數＝m (g＋a)：加速度向上為正'],
+  say:['Read the elevator row. Remember: it is the direction of the acceleration that counts, not the direction of motion.','讀電梯那一列。記住：重要的是「加速度」的方向，不是運動的方向。'],
+  q:['A 40 kg person rides an elevator that is moving down and slowing at 1 m/s². What does the scale read? (g = 10 m/s²)','40 kg 的人搭電梯往下，電梯正以 1 m/s² 減速，磅秤讀數多少？（g＝10 m/s²）'],o:[['40 N','40 N'],['360 N','360 N'],['400 N','400 N'],['440 N','440 N']],a:3,why:['Slowing while moving down means the acceleration points up: 40 × (10 + 1) = 440 N.','往下減速，加速度向上：40×(10＋1)＝440 N。']},
+ {w:['Unit page · Level 3 toolkit · f = μ N','單元頁・進階工具箱・f＝μ N'],pdf:PBPDF,web:'toolkit',x:['f = μ N: on flat ground N = m g. Skidding to a stop: a = μ g, d = v² ÷ (2a), the mass cancels.','f＝μ N：平地上 N＝m g。打滑煞車：a＝μ g，d＝v²÷(2a)，質量消掉。'],
+  say:['Read the two friction rows. Try to show on paper why the mass cancels.','讀摩擦力的兩列，試著在紙上寫出為什麼質量會消掉。'],
+  q:['On a wet road μ is 0.4 instead of 0.8. From the same starting speed, the skidding distance becomes…','濕的路面 μ 從 0.8 變成 0.4，初速一樣，打滑的距離變成……'],o:[['half','一半'],['the same','一樣'],['2 times as long','2 倍'],['4 times as long','4 倍']],a:2,why:['Half the μ gives half the deceleration, and d = v² ÷ (2a) doubles.','μ 一半，減速度一半，d＝v²÷(2a) 變 2 倍。']},
+ {w:['Unit page · Level 3 toolkit · ramp','單元頁・進階工具箱・斜面'],pdf:PBPDF,web:'toolkit',x:['a = g × height ÷ length: frictionless ramp','a＝g×高÷斜面長：光滑斜面'],
+  say:['Read the ramp row. Check it with two extreme ramps: a flat one and a vertical one.','讀斜面那一列，用兩個極端的斜面檢查：水平的和垂直的。'],
+  q:['A frictionless ramp is 10 m long and 2 m high. What is the acceleration? (g = 10 m/s²)','光滑斜面長 10 m、高 2 m，加速度多少？（g＝10 m/s²）'],o:[['2 m/s²','2 m/s²'],['5 m/s²','5 m/s²'],['20 m/s²','20 m/s²'],['10 m/s²','10 m/s²']],a:0,why:['a = 10 × 2 ÷ 10 = 2 m/s².','a＝10×2÷10＝2 m/s²。']},
+ {w:['IJSO challenge sheet · problem IJ1','IJSO 挑戰題講義・IJ1'],pdf:F+'unit2-ijso-challenge.pdf#page=1',web:'ijso',x:['A 5 kg box starts from rest. A rope pulls it across a floor with 30 N while kinetic friction is 10 N … After 4 s the rope breaks.','5 kg 的箱子由靜止開始，繩子以 30 N 拉它，動摩擦力 10 N……4 秒後繩子斷了。'],
+  say:['Read the first challenge problem, but do not solve it yet. How many parts does the motion have? Sketch the v–t graph.','讀第一題挑戰題，先不要算。運動分成幾段？畫出 v–t 圖。'],
+  q:['The box is sliding when the rope breaks. What is the net force on it right after that?','箱子正在滑動時繩子斷了，斷掉之後箱子受到的合力是多少？'],o:[['0 N','0 N'],['20 N forward','向前 20 N'],['10 N backward','向後 10 N'],['30 N forward','向前 30 N']],a:2,why:['The pull is gone, so only friction is left: 10 N backward. The box still moves forward while it slows. Now solve the rest on the sheet.','拉力不見了，只剩摩擦力 10 N 向後；箱子還在向前動，但越來越慢。現在把其他小題算完。']},
+ {w:['PhysicsBowl-style set · how to start','PhysicsBowl 風格練習・怎麼開始'],pdf:PBPDF,web:'compete',x:['Draw the forces, choose the object, check an extreme case.','先畫受力圖、選好物體、用極端情況檢查。'],
+  say:['Before you start the 15-minute timer, say the three habits from the animation out loud.','開始 15 分鐘計時前，先把動畫裡的三個好習慣念出來。'],
+  q:['A question says "a car drives along a straight road at a constant 30 m/s." What do you know at once?','題目說「汽車在直線道路上以 30 m/s 等速行駛」，你馬上知道什麼？'],o:[['The engine force is zero','引擎的力是零'],['The net force is zero','合力是零'],['There is no friction','沒有摩擦力'],['The net force points forward','合力向前']],a:1,why:['Constant velocity means a = 0, so the net force is zero. The forward force and the resistance are equal.','等速度代表 a＝0，合力為零；向前的力和阻力一樣大。']}]];
+const NEXT=[
+ [['Force lab','力的實驗室','lab.html'],['Practice A1–A3 and B1–B3','練習 A1–A3、B1–B3','../index.html#unit-2/practice'],['Level 2 animation','第 2 層動畫','animation.html#level-2']],
+ [['Lab sheet','實驗紀錄單','../index.html#unit-2/lab'],['Practice A4–A8, C1–C2 and B4–B8','練習 A4–A8、C1–C2、B4–B8','../index.html#unit-2/practice'],['Official 會考 items','歷屆會考題','../index.html#unit-2/practice'],['Level 3 animation','第 3 層動畫','animation.html#level-3']],
+ [['PhysicsBowl-style timed set','PhysicsBowl 風格計時練習','../index.html#unit-2/compete'],['IJSO Challenge','IJSO 挑戰題','../index.html#unit-2/ijso']]];
+
+/* ---------- state ---------- */
+let lang='en';try{lang=localStorage.getItem('pah-lang')||'en'}catch(e){}
+const KEY='pah-tutor-u2';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const blank=()=>({mm:{step:0,typed:[],self:[],open:{}},rd:{step:0,tries:{},got:{}}});
+if(!S||!Array.isArray(S.lv))S={lv:[blank(),blank(),blank()],cur:0};
+const m=/level-(\d)/.exec(location.hash||'');if(m)S.cur=Math.max(0,Math.min(2,+m[1]-1));
+let voice=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const z=()=>lang==='zh'?1:0;
+const tx=p=>p[z()];const ot=p=>p[1-z()];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const LV=()=>S.lv[S.cur];
+
+const DOT=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="24" fill="#ffd23f" stroke="#1b1b3a" stroke-width="3"/><circle cx="24" cy="30" r="4" fill="#1b1b3a"/><circle cx="40" cy="30" r="4" fill="#1b1b3a"/><path d="M23 42 Q32 49 41 42" fill="none" stroke="#1b1b3a" stroke-width="3" stroke-linecap="round"/><circle cx="11" cy="14" r="4" fill="#ff5a36"/><circle cx="4" cy="22" r="2.5" fill="#ff5a36"/></svg>`;
+function coach(el,p){el.innerHTML=DOT+`<div class="say"><p class="m">${esc(tx(p))}</p><p class="s" lang="${z()?'en':'zh-Hant'}">${esc(ot(p))}</p></div>`;speak(tx(p));}
+/* Coach Dot's lines are recorded in advance (Kokoro, Apache 2.0), one small file per line. */
+const RETRY=['Read the box again, then try once more.','再讀一次框裡的句子，再試一次。'];
+const VA=new Audio();VA.preload='auto';let VSET=null;
+fetch('tutor-audio/index.json').then(r=>r.ok?r.json():{}).then(j=>{VSET=j}).catch(()=>{VSET={}});
+function vhash(t){let h=0x811c9dc5;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+function speak(s){if(!voice)return;const k=(z()?'zh-':'en-')+vhash(s);if(VSET&&!VSET[k])return;try{VA.pause();VA.src='tutor-audio/'+k+'.mp3';const p=VA.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+
+/* ---------- mindmap ---------- */
+const POS=[[215,135],[985,135],[215,380],[985,380],[215,625],[985,625]];
+function wrapT(s,n){const w=String(s).split(' ');const out=[];let l='';for(const x of w){if((l+' '+x).trim().length>n&&l){out.push(l);l=x}else l=(l+' '+x).trim()}if(l)out.push(l);if(out.length===1&&out[0].length>n&&!/ /.test(out[0])){const t=out[0];const r=[];for(let i=0;i<t.length;i+=n)r.push(t.slice(i,i+n));return r}return out}
+function drawMap(){
+ const d=MM[S.cur],st=LV().mm,nb=d.branches.length;const reached=k=>st.step>k+1||(st.step===k+1);const shown=k=>st.open[k]||st.step>k+1;
+ const per=z()?18:24;
+ let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b1b3a"/></marker></defs>`;
+ const cx=600,cy=380;
+ d.branches.forEach((b,k)=>{const [x,y]=POS[k];s+=`<path d="M${cx} ${cy} C ${(cx+x)/2} ${cy}, ${(cx+x)/2} ${y}, ${x+(x<cx?150:-150)} ${y}" fill="none" stroke="${COLORS[k]}" stroke-width="${reached(k)||shown(k)?8:3}" ${reached(k)||shown(k)?'':'stroke-dasharray="10 10"'} opacity="${reached(k)||shown(k)?1:.5}"/>`});
+ if(st.step>nb){d.links.forEach(l=>{const a=POS[l[0]],b=POS[l[1]];const mx=(a[0]+b[0])/2+0,my=(a[1]+b[1])/2;s+=`<path d="M${a[0]} ${a[1]+ (b[1]>a[1]?95:-95)} Q ${mx} ${my} ${b[0]} ${b[1]+(b[1]>a[1]?-95:95)}" fill="none" stroke="#1b1b3a" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ah)"/><text class="mtxt" x="${a[0]===b[0]?mx+(a[0]<600?14:-14):mx}" y="${my+(a[0]===b[0]?6:-8)}" font-size="19" font-weight="700" fill="#1b1b3a" text-anchor="${a[0]===b[0]?(a[0]<600?'start':'end'):'middle'}" paint-order="stroke" stroke="#ffffff" stroke-width="6">${esc(tx(l[2]))}</text>`;});}
+ s+=`<ellipse cx="${cx}" cy="${cy}" rx="150" ry="62" fill="${st.step>0?'#1b1b3a':'#ffffff'}" stroke="#1b1b3a" stroke-width="4" ${st.step>0?'':'stroke-dasharray="10 8"'}/>`;
+ const ct=st.step>0?wrapT(tx(d.center),z()?8:16):['?'];ct.forEach((l,i)=>s+=`<text class="mtxt" x="${cx}" y="${cy+9+(i-(ct.length-1)/2)*30}" font-size="${st.step>0?28:40}" font-weight="900" fill="${st.step>0?'#ffd23f':'#1b1b3a'}" text-anchor="middle">${esc(l)}</text>`);
+ d.branches.forEach((b,k)=>{const [x,y]=POS[k];const on=reached(k)||shown(k);const col=COLORS[k];
+  s+=`<rect x="${x-180}" y="${y-100}" width="360" height="200" rx="20" fill="#ffffff" stroke="${col}" stroke-width="${on?5:3}" ${on?'':'stroke-dasharray="10 8"'}/>`;
+  s+=`<rect x="${x-180}" y="${y-100}" width="360" height="46" rx="20" fill="${on?col:'#ffffff'}"/>`;
+  s+=`<text class="mtxt" x="${x}" y="${y-68}" font-size="24" font-weight="900" fill="${on?'#ffffff':'#8a89a6'}" text-anchor="middle">${on?esc(tx(b.t)):(k+1)+' ?'}</text>`;
+  if(shown(k)){let yy=y-28;for(const n of b.n){const ls=wrapT('• '+tx(n),per);for(const l of ls){if(yy>y+92)break;s+=`<text class="mtxt" x="${x-165}" y="${yy}" font-size="19" fill="#1b1b3a">${esc(l)}</text>`;yy+=24;}}}
+  else if(on){const mine=(st.typed[k]||'').trim();if(mine){let yy=y-28;for(const l of wrapT(mine,per).slice(0,5)){s+=`<text class="mtxt" x="${x-165}" y="${yy}" font-size="19" font-style="italic" fill="#5b5a7a">${esc(l)}</text>`;yy+=24}}}
+ });
+ $('mmSvg').innerHTML=s;
+ /* narrow screens: tree */
+ let t=`<div class="ctr">${st.step>0?esc(tx(d.center)):'?'}</div>`;
+ d.branches.forEach((b,k)=>{const on=reached(k)||shown(k);t+=`<div class="br ${on?'':'wait'}" style="border-color:${COLORS[k]}"><b style="color:${on?COLORS[k]:'inherit'}">${on?esc(tx(b.t)):(k+1)+' ?'}</b>${shown(k)?`<ul>${b.n.map(n=>`<li>${esc(tx(n))}</li>`).join('')}</ul>`:(on&&(st.typed[k]||'').trim()?`<p class="muted" style="margin:.2em 0 0"><i>${esc(st.typed[k])}</i></p>`:'')}</div>`});
+ if(st.step>nb)t+=`<div class="br" style="border-color:#1b1b3a"><b>↔ ${z()?'連結':'Links'}</b><ul>${d.links.map(l=>`<li>${esc(tx(d.branches[l[0]].t))} ↔ ${esc(tx(d.branches[l[1]].t))}: ${esc(tx(l[2]))}</li>`).join('')}</ul></div>`;
+ $('mmTree').innerHTML=t;
+}
+function mmRender(){
+ const d=MM[S.cur],st=LV().mm,nb=d.branches.length,total=nb+3;
+ $('mmProg').style.width=Math.min(100,st.step/(total-1)*100)+'%';
+ $('mmStep').textContent=(z()?'步驟 ':'Step ')+Math.min(st.step+1,total)+' / '+total;
+ const P=$('mmPanel');let h='';
+ if(st.step===0){
+  coach($('mmCoach'),['Great watching! Now let’s turn what you saw into your own mindmap. Get a big sheet of paper and colored pens, or use the box below. First: what is the BIG topic that goes in the middle?','看完動畫了！現在把剛剛看到的做成你自己的心智圖。準備一張大紙和彩色筆，或用下面的框。第一步：中間要寫什麼大主題？']);
+  h=`<label for="mmIn" class="muted">${z()?'寫下你的想法（字或短句都可以）':'Your idea (words or a short phrase)'}</label><textarea id="mmIn">${esc(st.typed.center||'')}</textarea><div class="row"><button class="btn pri" id="mmGo" ${st.typed.center?'':'disabled'}>${z()?'我寫好了，揭曉':'I tried, show me'}</button><button class="linkbtn" id="mmPaper">${z()?'我寫在紙上了':'I wrote it on paper'}</button></div>`;
+ }else if(st.step<=nb){
+  const k=st.step-1,b=d.branches[k];
+  if(!st.open[k]){
+   coach($('mmCoach'),b.q);
+   h=`<label for="mmIn" class="muted">${z()?'寫下你記得的（字、短句、公式都可以）':'What you remember (words, short phrases, formulas)'}</label><textarea id="mmIn">${esc(st.typed[k]||'')}</textarea>
+   <div class="row"><button class="btn pri" id="mmGo" ${st.typed[k]?'':'disabled'}>${z()?'我試過了，揭曉重點':'I tried, show the key ideas'}</button><button class="btn" id="mmHint">💡 ${z()?'提示':'Hint'}</button><button class="linkbtn" id="mmPaper">${z()?'我寫在紙上了':'I wrote it on paper'}</button></div><div class="hint" id="mmHintBox" hidden>${esc(tx(b.h))}</div>`;
+  }else{
+   coach($('mmCoach'),[`Here are the key ideas for “${b.t[0]}”. Compare them with yours. Add any you missed to your paper in the same color.`,`「${b.t[1]}」的重點在這裡，和你寫的比一比，漏掉的用同一個顏色補到紙上。`]);
+   const mine=(st.typed[k]||'').trim();
+   h=`<p style="margin:0"><b>${z()?'你寫的：':'You wrote:'}</b> ${mine?esc(mine):`<span class="muted">${z()?'（寫在紙上）':'(on paper)'}</span>`}</p><p style="margin:.6em 0 0"><b>${z()?'重點：':'Key ideas:'}</b></p><ul class="keys">${b.n.map(n=>`<li>${esc(tx(n))} <span class="muted">${esc(ot(n))}</span></li>`).join('')}</ul>
+   <p style="margin:.6em 0 0"><b>${z()?'你覺得自己寫到多少？':'How much did you have?'}</b></p><div class="self">${[['most','✓ Most','✓ 大部分'],['some','~ Some','～ 一些'],['new','✗ New to me','✗ 第一次知道']].map(o=>`<button class="btn" data-self="${o[0]}" aria-pressed="${st.self[k]===o[0]}">${z()?o[2]:o[1]}</button>`).join('')}</div>
+   <div class="row"><button class="btn pri" id="mmNext" ${st.self[k]?'':'disabled'}>${k+1<nb?(z()?'下一枝 →':'Next branch →'):(z()?'接下來：連起來 →':'Next: connect them →')}</button></div>`;
+  }
+ }else if(st.step===nb+1){
+  coach($('mmCoach'),d.linkQ);
+  h=`<textarea id="mmIn" aria-label="${z()?'你的連結':'Your links'}">${esc(st.typed.links||'')}</textarea><div class="row"><button class="btn pri" id="mmGo" ${st.typed.links?'':'disabled'}>${z()?'我試過了，揭曉':'I tried, show me'}</button><button class="linkbtn" id="mmPaper">${z()?'我畫在紙上了':'I drew them on paper'}</button></div>`;
+ }else{
+  const miss=d.branches.map((b,k)=>st.self[k]==='new'?k:-1).filter(k=>k>=0);
+  coach($('mmCoach'),miss.length?[`Your mindmap is done! Any branch marked ✗ is worth one more look: replay that part of the animation, then add it to your map.`,`你的心智圖完成了！標 ✗ 的那幾枝值得再看一次：回去重看動畫那一段，再補進心智圖。`]:['Your mindmap is done, and you knew most of it. Put it on the wall. Next, let’s read the handout together.','你的心智圖完成了，而且大部分都會！貼在牆上吧。接下來我們一起讀講義。']);
+  h=`<div class="done"><b>${z()?'範例心智圖在上面。和你的紙本比一比：':'The model mindmap is above. Compare it with your paper map:'}</b><ul class="keys"><li>${z()?'每一枝都有一個顏色和一個關鍵字嗎？':'Does every branch have one color and one key word?'}</li><li>${z()?'有沒有畫小圖（箱子、箭頭、火箭）？畫圖比寫字更好記。':'Did you draw little pictures (a box, arrows, a rocket)? Pictures are easier to remember than words.'}</li><li>${z()?'有沒有畫出有關係的箭頭？':'Did you draw arrows between ideas that are connected?'}</li></ul></div>
+  <div class="scroll" style="margin-top:12px" id="cmpTbl">${cmpTable()}</div>
+  <div class="row"><a class="btn" href="${F}unit2-mindmap-template.pdf" download>${z()?'下載空白心智圖（PDF）':'Blank mindmap template (PDF)'}</a><a class="btn" href="${F}unit2-mindmap-models.pdf" download>${z()?'範例心智圖（PDF）':'Model mindmaps (PDF)'}</a><button class="btn" id="mmPrint">🖨 ${z()?'列印我的心智圖':'Print my map'}</button>${miss.length?`<a class="btn" href="animation.html#level-${S.cur+1}">↺ ${z()?'重看動畫':'Rewatch the animation'}</a>`:''}<a class="btn pri" href="#read">${z()?'接下來：一起讀講義 ↓':'Next: read with me ↓'}</a><button class="linkbtn" id="mmReset">${z()?'重新做這一層':'Start this level again'}</button></div>`;
+ }
+ P.innerHTML=h;
+ $('mmcompare').innerHTML=`<h3>${z()?'我的心智圖對照':'My map compared'}</h3>`+cmpTable();
+ const inp=$('mmIn');const field=st.step===0?'center':(st.step===nb+1?'links':st.step-1);
+ if(inp){inp.oninput=()=>{st.typed[field]=inp.value;save();const g=$('mmGo');if(g)g.disabled=!inp.value.trim();drawMap()};}
+ const go=$('mmGo');if(go)go.onclick=()=>{if(st.step===0||st.step===nb+1){st.step++;}else st.open[st.step-1]=true;save();mmRender();$('mindmap').scrollIntoView({behavior:'smooth'});};
+ const pp=$('mmPaper');if(pp)pp.onclick=()=>{if(!st.typed[field])st.typed[field]='';if(go){go.disabled=false;go.focus()}};
+ const hb=$('mmHint');if(hb)hb.onclick=()=>{$('mmHintBox').hidden=false;speak(tx(d.branches[st.step-1].h))};
+ P.querySelectorAll('[data-self]').forEach(b=>b.onclick=()=>{st.self[st.step-1]=b.dataset.self;save();mmRender()});
+ const nx=$('mmNext');if(nx)nx.onclick=()=>{st.step++;save();mmRender();$('mindmap').scrollIntoView({behavior:'smooth'})};
+ const pr=$('mmPrint');if(pr)pr.onclick=()=>window.print();
+ const rs=$('mmReset');if(rs)rs.onclick=()=>{S.lv[S.cur].mm=blank().mm;save();mmRender();$('mindmap').scrollIntoView({behavior:'smooth'})};
+ drawMap();
+}
+function cmpTable(){const d=MM[S.cur],st=LV().mm;const sym={most:'✓',some:'~',new:'✗'};return `<table><thead><tr><th>${z()?'分枝':'Branch'}</th><th>${z()?'你寫的':'You wrote'}</th><th>${z()?'重點':'Key ideas'}</th><th>${z()?'自評':'Self-check'}</th></tr></thead><tbody>${d.branches.map((b,k)=>`<tr><td style="color:${COLORS[k]};font-weight:700">${esc(tx(b.t))}</td><td>${esc(st.typed[k]||'')}</td><td>${b.n.map(n=>esc(tx(n))).join('<br>')}</td><td>${sym[st.self[k]]||''}</td></tr>`).join('')}</tbody></table>`}
+
+/* ---------- guided reading ---------- */
+function rdRender(){
+ const R=RD[S.cur],st=LV().rd,n=R.length;
+ $('rdProg').style.width=Math.min(100,st.step/n*100)+'%';
+ $('rdStep').textContent=st.step<n?(z()?'第 ':'Part ')+(st.step+1)+(z()?' 段，共 ':' of ')+n+(z()?' 段':''):(z()?'完成':'Done');
+ const P=$('rdPanel');
+ if(st.step>=n){
+  const right=Object.keys(st.got).filter(k=>st.got[k]===1).length;
+  coach($('rdCoach'),['Well done! You read the whole handout part for this level. Now practice on your own.','做得好！這一層的講義讀完了。接下來自己練習。']);
+  P.innerHTML=`<p style="margin:0 0 8px">${z()?'第一次就答對 ':'Right on the first try: '}<b>${right} / ${n}</b></p><p style="margin:0"><b>${z()?'接下來做這些：':'Do these next:'}</b></p><div class="row">${NEXT[S.cur].map(x=>`<a class="btn" href="${x[2]}">${esc(z()?x[1]:x[0])}</a>`).join('')}</div><div class="row"><button class="linkbtn" id="rdReset">${z()?'重新讀這一層':'Read this level again'}</button></div>`;
+  $('rdReset').onclick=()=>{S.lv[S.cur].rd=blank().rd;save();rdRender()};return;
+ }
+ const r=R[st.step],tries=st.tries[st.step]||[],solved=tries.includes(r.a),shownAns=solved||tries.length>=2;
+ coach($('rdCoach'),r.say);
+ P.innerHTML=`<div class="where"><span class="tag">📄 ${z()?'翻到':'Turn to'}</span>${esc(tx(r.w))}</div>
+ <div class="row" style="margin-top:6px"><a class="btn" href="${r.pdf}" target="_blank" rel="noopener">${z()?'打開 PDF':'Open the PDF'}</a><a class="btn" href="../index.html#unit-2/${r.web}" target="_blank" rel="noopener">${z()?'打開網頁版':'Open on the unit page'}</a></div>
+ <div class="quote"><p style="margin:0">${esc(tx(r.x))}</p>${r.x[0]!==r.x[1]?`<p class="s">${esc(ot(r.x))}</p>`:''}</div>
+ <p style="margin:.9em 0 0"><b>❓ ${esc(tx(r.q))}</b>${r.q[0]!==r.q[1]?`<br><span class="muted">${esc(ot(r.q))}</span>`:''}</p>
+ <div class="opts" role="group">${r.o.map((o,j)=>`<button class="btn ${tries.includes(j)?(j===r.a?'ok':'no'):(shownAns&&j===r.a?'ok':'')}" data-o="${j}" ${shownAns?'disabled':''}>${'ABCD'[j]}. ${esc(tx(o))}${o[0]!==o[1]?` <span class="muted">${esc(ot(o))}</span>`:''}</button>`).join('')}</div>
+ <p class="fb" id="rdFb" aria-live="polite">${solved?'✓ '+esc(tx(r.why)):(tries.length>=2?(z()?'答案是 ':'The answer is ')+'ABCD'[r.a]+'. '+esc(tx(r.why)):(tries.length===1?RETRY[z()]:''))}</p>
+ <div class="row"><button class="btn" id="rdBack" ${st.step?'':'disabled'}>← ${z()?'上一段':'Back'}</button><button class="btn pri" id="rdNext" ${shownAns?'':'disabled'}>${st.step+1<n?(z()?'下一段 →':'Next part →'):(z()?'完成 ✓':'Finish ✓')}</button></div>`;
+ P.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const j=+b.dataset.o;const t=st.tries[st.step]||(st.tries[st.step]=[]);if(t.includes(j))return;t.push(j);if(!(st.step in st.got))st.got[st.step]=j===r.a?1:0;save();rdRender();const msg=$('rdFb').textContent;$('live').textContent=msg;const t2=st.tries[st.step]||[];speak(t2.includes(r.a)||t2.length>=2?tx(r.why):RETRY[z()])});
+ $('rdNext').onclick=()=>{st.step++;save();rdRender();$('read').scrollIntoView({behavior:'smooth'})};
+ $('rdBack').onclick=()=>{st.step=Math.max(0,st.step-1);save();rdRender()};
+}
+
+/* ---------- page ---------- */
+function texts(){
+ document.documentElement.lang=z()?'zh-Hant':'en';
+ $('l-en').setAttribute('aria-pressed',String(!z()));$('l-zh').setAttribute('aria-pressed',String(!!z()));
+ $('crumb').textContent=z()?'← 第二單元・力與運動':'← Unit 2 · Forces and motion';
+ $('introP').textContent=z()?'看完動畫之後，小點老師會陪你一步一步做心智圖，再帶你讀講義、問你幾個問題，最後告訴你接下來練習哪幾題。':'After the animation, Coach Dot helps you build your own mindmap step by step, then reads the handout with you, asks check questions and points you to the right practice.';
+ $('watchFirst').innerHTML=(z()?'還沒看這一層的動畫？':'Haven’t watched this level yet? ')+`<a href="animation.html#level-${S.cur+1}">${z()?'先看第 '+(S.cur+1)+' 層動畫':'Watch the Level '+(S.cur+1)+' animation first'}</a>`;
+ $('mmH').textContent=z()?'① 做我的心智圖':'① Build my mindmap';
+ $('mmLead').textContent=z()?'先自己想、寫下來，再看重點。中間是大主題，每一枝一個顏色。':'Try first, then reveal. The big topic goes in the middle, one color for each branch.';
+ $('rdH').textContent=z()?'② 一起讀講義':'② Read the handout with me';
+ $('rdLead').textContent=z()?'把講義印出來或打開 PDF。每一段先念，再回答問題。':'Print the handout or open the PDF. Read each part out loud, then answer the question.';
+ $('voice-t').textContent=voice?(z()?'朗讀：開':'Read aloud: on'):(z()?'朗讀：關':'Read aloud: off');
+ $('foot').textContent=z()?'按「朗讀」會播放小點老師事先錄好的旁白（用開放授權的 Kokoro 語音合成製作的電腦語音）。進度只存在這台裝置的瀏覽器裡。':'Press Read aloud to hear Coach Dot’s recorded voice (a computer voice made with the openly licensed Kokoro text-to-speech model). Progress is saved only in this browser on this device.';
+ for(let k=0;k<3;k++)$('lv-'+k).setAttribute('aria-pressed',String(k===S.cur));
+}
+function all(){texts();mmRender();rdRender();}
+function setLang(l){lang=l;try{localStorage.setItem('pah-lang',l)}catch(e){}all();}
+$('l-en').onclick=()=>setLang('en');$('l-zh').onclick=()=>setLang('zh');
+for(let k=0;k<3;k++)$('lv-'+k).onclick=()=>{S.cur=k;save();try{history.replaceState(null,'','#level-'+(k+1))}catch(e){}all();};
+$('voice').onclick=()=>{voice=!voice;$('voice').setAttribute('aria-pressed',String(voice));if(!voice)VA.pause();texts();if(voice){const m=document.querySelector('#mmCoach .m');if(m)speak(m.textContent)}};
+addEventListener('hashchange',()=>{const m=/level-(\d)/.exec(location.hash||'');if(m){S.cur=Math.max(0,Math.min(2,+m[1]-1));save();all();}});
+try{history.replaceState(null,'','#level-'+(S.cur+1))}catch(e){}
+all();
+}
+</script>
+</body>
+</html>

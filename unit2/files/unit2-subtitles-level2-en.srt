@@ -1,0 +1,71 @@
+1
+00:00:00,000 --> 00:00:08,950
+To solve a force problem, draw the object alone, with every force on it. This is a free-body diagram.
+
+2
+00:00:09,000 --> 00:00:21,116
+A 5 kilogram box: gravity pulls down with m times g, about 5 times 10, or 50 newtons. The floor pushes up with 50. Those two cancel.
+
+3
+00:00:21,166 --> 00:00:33,116
+A rope pulls right with 30 and friction pulls left with 10. The net force is 20 newtons, so a is 20 divided by 5: 4 meters per second squared.
+
+4
+00:00:33,166 --> 00:00:46,116
+Test a 2 kilogram cart. Net forces of 2, 4 and 6 newtons give accelerations of 1, 2 and 3. Double the force, double the acceleration.
+
+5
+00:00:46,166 --> 00:00:57,116
+Now keep the force at 12 newtons and change the mass: 1, 2, 3, 4 kilograms. The acceleration drops: 12, 6, 4, 3.
+
+6
+00:00:57,166 --> 00:01:07,116
+Double the mass, half the acceleration. And on the first graph, the slope is 1 divided by the mass: a steeper line means a lighter cart.
+
+7
+00:01:07,166 --> 00:01:16,116
+A 4 kilogram box on wood: the maximum static friction is 20 newtons, and the kinetic friction is 12 newtons.
+
+8
+00:01:16,166 --> 00:01:23,116
+Pull with 10. Friction is 10, not 20, so the net force is zero and nothing moves.
+
+9
+00:01:23,166 --> 00:01:33,009
+Pull with 24. It slides, so friction is 12. The net force is 12, and a is 12 divided by 4: 3 meters per second squared.
+
+10
+00:01:33,059 --> 00:01:41,009
+If it is already sliding, pull with just 12. The net force is zero, so it keeps sliding at a steady speed.
+
+11
+00:01:41,059 --> 00:01:49,009
+This v–t graph shows a 3 kilogram cart. Remember from Unit 1: the slope is the acceleration.
+
+12
+00:01:49,059 --> 00:01:58,009
+First 4 seconds: the slope is 8 over 4, so a is 2, and the net force is 3 times 2, or 6 newtons forward.
+
+13
+00:01:58,059 --> 00:02:05,009
+The flat part: a is zero, so the net force is zero, even though the cart is moving fast.
+
+14
+00:02:05,059 --> 00:02:14,010
+Last 2 seconds: the slope is minus 4, so the net force is minus 12 newtons. That is braking.
+
+15
+00:02:14,060 --> 00:02:25,010
+A book rests on a table. Gravity pulls it down, and the table pushes it up. Equal and opposite, but this is not an action–reaction pair.
+
+16
+00:02:25,060 --> 00:02:32,010
+Both forces act on the same object, the book. They are balanced forces, so they cancel.
+
+17
+00:02:32,060 --> 00:02:41,010
+An action–reaction pair acts on two different objects: the table pushes the book up, and the book pushes the table down.
+
+18
+00:02:41,060 --> 00:02:49,010
+Quick test: swap the names. The Earth pulls the book; the book pulls the Earth. If the swap works, it is a pair.

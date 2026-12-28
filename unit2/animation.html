@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forces and motion · 力與運動教學動畫（三層）</title>
+<meta name="description" content="An animated, narrated physics lesson on forces and motion in three levels: Level 1 intro (what a force does, net force, inertia, friction, F = ma, action and reaction), Level 2 core (free-body diagrams, the graphs behind F = ma, friction by numbers, force from a v–t graph, balanced forces versus action–reaction pairs), and Level 3 challenge (elevator scale, connected carts, hanging weight, friction coefficient, ramps, answering tips). English or Chinese narration and subtitles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#17162b);--ink:light-dark(#1b1b3a,#f7f3e3);--soft:light-dark(#4b4a6a,#c9c6e6);--card:light-dark(#fff6d6,#22213d);--hot:#ff5a36;--line:light-dark(#1b1b3a,#4b4980)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans TC","Fredoka",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1060px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px)}
+h1{font:600 clamp(28px,5vw,44px)/1.1 "Fredoka","Noto Sans TC",sans-serif;margin:0}
+.sub{margin:.35em 0 16px;font-size:18px}
+.screen{background:#000;border:4px solid var(--ink);border-radius:18px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#fff6d6}
+.bar{height:8px;background:#2a2850}.bar div{height:100%;background:var(--hot);width:0}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button{font:700 17px "Noto Sans TC","Fredoka",sans-serif;min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#play{background:var(--hot);color:#fff;border-color:var(--ink);min-width:120px;font-size:19px}
+.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.grp span{font-weight:700;margin-right:2px}
+.grp button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.lv button{min-height:58px;line-height:1.2;font-size:16px}.lv button[aria-pressed=true]{background:var(--hot);color:#fff;border-color:var(--ink)}.lv small{font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:14px}
+.chips button{text-align:left;font-size:15px;line-height:1.3;padding:8px 12px}
+.chips button[aria-current=true]{background:var(--ink);color:var(--card)}
+.note{font-size:15px;color:var(--soft);margin:12px 0 0}
+a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.after{margin-top:14px;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:14px 16px}
+a.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 17px "Noto Sans TC","Fredoka",sans-serif;text-decoration:none}
+a.btn.hot{background:var(--hot);color:#fff;border-color:var(--ink)}
+#vnote{color:var(--ink);font-weight:700}
+.vsel{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap}.vsel select{font:600 16px "Noto Sans TC",sans-serif;min-height:44px;max-width:100%;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+#retry{margin-top:8px}.tips summary{cursor:pointer;font-weight:700;color:var(--ink)}#dbg{font:12px/1.4 monospace;background:#000;color:#9f9;padding:8px;border-radius:8px;max-height:220px;overflow:auto;white-space:pre-wrap}
+.embed body{background:transparent}.embed .wrap{padding:4px 2px}.embed h1,.embed .sub,.embed .hide-embed{display:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Forces and motion · 力與運動</h1>
+ <p class="sub">Unit 2 animated lesson in three levels, about 3 minutes each · 第二單元教學動畫，由淺入深三層，每層約三分鐘 · <a href="../index.html#unit-2">← Unit 2 page</a></p>
+ <div class="lv" role="group" aria-label="Level 層級" id="lv"><button id="lv-0" aria-pressed="true">Level 1 · Intro<br><small>第 1 層 入門</small></button><button id="lv-1" aria-pressed="false">Level 2 · Core<br><small>第 2 層 核心</small></button><button id="lv-2" aria-pressed="false">Level 3 · Challenge<br><small>第 3 層 挑戰</small></button></div>
+ <div class="screen">
+  <canvas id="cv" width="1280" height="720" aria-label="Animated physics lesson"></canvas>
+  <div class="bar"><div id="prog"></div></div>
+ </div>
+ <p class="sr" id="live" aria-live="polite"></p>
+ <div class="ctrl">
+  <button id="prev" aria-label="Previous scene">⏮ Prev</button>
+  <button id="play">▶ Play</button>
+  <button id="next" aria-label="Next scene">Next ⏭</button>
+  <div class="grp" role="group" aria-label="Subtitles"><span>CC</span>
+   <button id="cc-en" aria-pressed="true">EN</button><button id="cc-zh" aria-pressed="false">中文</button><button id="cc-both" aria-pressed="false">Both 雙語</button><button id="cc-off" aria-pressed="false">Off</button>
+  </div>
+  <button id="snd" aria-pressed="true">🔊 Sound on 聲音開</button>
+  <button id="narr" aria-pressed="true">🗣 Narration: English 旁白：開</button>
+ </div>
+ <div class="chips" id="chips"></div>
+ <p class="note" id="wait" role="status" hidden>Loading the sound… 音檔載入中…</p>
+ <pre id="dbg" hidden></pre>
+ <p class="note hide-embed">The narration is recorded in advance and mixed with the music and sound effects into one sound track, in English, or in Chinese when the subtitles are set to 中文. The voices are made with Kokoro, an openly licensed (Apache 2.0) text-to-speech model, so they are computer voices. The music and sound effects were made for this lesson. 旁白是事先錄好的，和配樂、音效混成同一個音軌；預設英文，字幕選「中文」時改成中文旁白。聲音是用開放授權（Apache 2.0）的 Kokoro 語音合成模型製作的電腦語音。配樂與音效是為這支動畫原創的。</p>
+ <audio id="au" src="lesson-en-1.mp3" preload="auto" playsinline></audio>
+ <div class="after" id="after" hidden><b>Nice watching! 看完了！</b><div class="ctrl" style="margin-top:8px"><a class="btn hot" id="t-link" href="tutor.html#level-1" target="_top">Tutor time →</a><a class="btn" id="n-link" href="#" hidden>Next level</a></div><p class="note" style="margin-top:8px">Next, draw the mindmap from memory with Coach Dot, then read the notes. 接下來，小點老師先帶你憑記憶畫心智圖，再一起讀講義。</p></div>
+ <p class="note hide-embed">Level 1 → Level 2 → Level 3: watch in order, one level per session, and do <a id="t-top" href="tutor.html#level-1" target="_top">Tutor time 家教時間</a> after each level. 建議依序觀看，一次上課看一層，看完做家教時間。 Try it yourself next: <a href="lab.html" target="_top">Force lab 力的實驗室</a></p>
+</div>
+<script src="scenes.js"></script>
+<script src="timelines.js"></script>
+<script>
+{
+const Lx=window.LESSON,TLS=window.TIMELINES;
+const MUSIC=['soundtrack-1.mp3','soundtrack-2.mp3','soundtrack-3.mp3'];
+const EMBED=/[?&]embed=1/.test(location.search),DBG=/[?&]debug=1/.test(location.search);
+if(EMBED)document.documentElement.classList.add('embed');
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+const $=id=>document.getElementById(id);const au=$('au');
+function dbg(m){if(!DBG)return;const el=$('dbg');el.hidden=false;el.textContent=((au.currentTime||0).toFixed(1)+'s '+m+'\n'+el.textContent).slice(0,3000);}
+/* One recorded track per level and language: narration, music and sound effects
+   already mixed together. The picture follows this one track, so nothing else
+   on the phone competes for the speaker. */
+const st={cc:'en',cur:-1,narr:true,lv:0,key:'',want:false};
+const S=()=>Lx.LEVELS[st.lv].scenes,TL=()=>TLS[st.lv];
+const vlang=()=>st.cc==='zh'?'zh':'en';
+const srcFor=()=>st.narr?`lesson-${vlang()}-${st.lv+1}.mp3`:MUSIC[st.lv];
+function at(T){const sg=TL().segs.find(s=>T>=s.rs&&T<s.re)||TL().segs[TL().segs.length-1];return {i:sg.s,c:sg.c,t:sg.ds+Math.min(Math.max(0,T-sg.rs),sg.de-sg.ds-0.001)};}
+function render(){
+ const T=Math.min(au.currentTime||0,TL().total),p=at(T);
+ Lx.drawFrame(g,p.i,p.t,st.cc,st.lv);
+ $('prog').style.width=Math.min(100,T/TL().total*100)+'%';
+ if(p.i!==st.cur){st.cur=p.i;document.querySelectorAll('#chips button').forEach((b,j)=>b.setAttribute('aria-current',String(j===p.i)));}
+ const key=st.lv+'-'+p.i+'-'+p.c;if(key!==st.key){st.key=key;const cue=S()[p.i].cues[p.c];$('live').textContent=st.cc==='off'?'':(st.cc==='zh'?cue[2]:cue[1]);}
+}
+function loop(){render();if(!au.paused)requestAnimationFrame(loop);}
+function playBtn(){$('play').textContent=!au.paused?'⏸ Pause':((au.currentTime||0)>=TL().total-0.1?'↺ Replay':'▶ Play');}
+function setSrc(keepT,resume){const T=keepT?(au.currentTime||0):0;const want=srcFor();if(au.getAttribute('src')===want)return;dbg('load '+want);au.setAttribute('src',want);try{au.load()}catch(e){}
+ au.addEventListener('loadedmetadata',()=>{try{au.currentTime=T}catch(e){}render();if(resume){const p=au.play();if(p&&p.catch)p.catch(()=>playBtn())}},{once:true});}
+function seek(i){i=Math.max(0,Math.min(S().length-1,i));try{au.currentTime=TL().sceneStart[i]+0.001}catch(e){}st.key='';render();}
+function chips(){$('chips').innerHTML=S().map((s,k)=>`<button id="sc-${k}">${k+1}. ${s.en}<br>${s.zh}</button>`).join('');S().forEach((s,k)=>$('sc-'+k).onclick=()=>seek(k));st.cur=-1;}
+function setCC(m){const before=vlang();st.cc=m;st.key='';for(const k of['en','zh','both','off'])$('cc-'+k).setAttribute('aria-pressed',String(k===m));if(st.narr&&vlang()!==before)setSrc(true,!au.paused);narrLabel();render();}
+function nextBox(){const n=st.lv+1;$('after').hidden=false;$('t-link').href='tutor.html#level-'+n;$('t-link').textContent='Tutor time: Level '+n+' mindmap and reading → 家教時間';const nx=$('n-link');if(n<3){nx.hidden=false;nx.textContent='Level '+(n+1)+' animation → 第 '+(n+1)+' 層動畫';nx.onclick=e=>{e.preventDefault();setLv(n);$('after').hidden=true;}}else nx.hidden=true;postH();}
+function setLv(n,T){n=Math.max(0,Math.min(2,n|0));au.pause();st.lv=n;st.key='';$('after').hidden=true;for(let k=0;k<3;k++)$('lv-'+k).setAttribute('aria-pressed',String(k===n));au.setAttribute('src',srcFor());try{au.load()}catch(e){}if(typeof T==='number')au.addEventListener('loadedmetadata',()=>{try{au.currentTime=T}catch(e){}render()},{once:true});chips();$('t-top').href='tutor.html#level-'+(n+1);playBtn();render();try{history.replaceState(null,'',location.search+'#level-'+(n+1))}catch(e){}}
+function narrLabel(){$('narr').setAttribute('aria-pressed',String(st.narr));$('narr').textContent=st.narr?(vlang()==='zh'?'🗣 Narration: 中文 旁白：開':'🗣 Narration: English 旁白：開'):'🗣 Narration: off 旁白：關';}
+$('play').onclick=()=>{
+ if(au.paused){if((au.currentTime||0)>=TL().total-0.1||au.ended){try{au.currentTime=0}catch(e){}}$('after').hidden=true;st.want=true;
+  const p=au.play();if(p&&p.catch)p.catch(err=>{dbg('play refused '+(err&&err.name));st.want=false;$('play').textContent='▶ Play (tap again 再按一次)'});}
+ else{st.want=false;au.pause();}
+};
+au.addEventListener('play',()=>{playBtn();requestAnimationFrame(loop)});
+au.addEventListener('playing',()=>{$('wait').hidden=true;playBtn()});
+au.addEventListener('pause',()=>{playBtn();render()});
+au.addEventListener('waiting',()=>{$('wait').hidden=false});
+au.addEventListener('ended',()=>{st.want=false;playBtn();render();nextBox()});
+au.addEventListener('seeked',render);au.addEventListener('loadedmetadata',render);
+for(const ev of['play','playing','pause','waiting','stalled','error','ended'])au.addEventListener(ev,()=>dbg('audio '+ev));
+au.addEventListener('error',()=>{$('wait').hidden=false;$('wait').textContent='The sound file did not load. Check the connection and press Play again. 音檔沒有載入，請確認網路後再按 Play。'});
+$('prev').onclick=()=>{const p=at(au.currentTime||0);seek((au.currentTime||0)-TL().sceneStart[p.i]>2?p.i:p.i-1)};
+$('next').onclick=()=>seek(at(au.currentTime||0).i+1);
+for(const k of['en','zh','both','off'])$('cc-'+k).onclick=()=>setCC(k);
+for(let k=0;k<3;k++)$('lv-'+k).onclick=()=>setLv(k);
+$('narr').onclick=()=>{st.narr=!st.narr;narrLabel();setSrc(true,!au.paused);};
+$('snd').onclick=()=>{au.muted=!au.muted;$('snd').setAttribute('aria-pressed',String(!au.muted));$('snd').textContent=au.muted?'🔇 Sound off 聲音關':'🔊 Sound on 聲音開'};
+addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+function postH(){if(EMBED&&parent!==window){try{parent.postMessage({pahHeight:Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height)},'*')}catch(e){}}}
+if(EMBED){if(window.ResizeObserver)new ResizeObserver(postH).observe(document.body);addEventListener('load',postH);}
+function start(d){if(d&&d.cc)st.cc=d.cc;const m=/level-(\d)/.exec(location.hash||'');const lv=d&&typeof d.lv==='number'?d.lv:(m?+m[1]-1:0);setLv(lv,d&&typeof d.T==='number'?d.T:undefined);setCC(st.cc);narrLabel();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{render();postH()});}
+window.claude?.hot?.snapshot?.(()=>({cc:st.cc,lv:st.lv,T:au.currentTime||0}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
