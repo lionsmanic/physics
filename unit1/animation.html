@@ -41,6 +41,15 @@ a.btn.hot{background:var(--hot);color:#fff;border-color:var(--ink)}
 #retry{margin-top:8px}.tips summary{cursor:pointer;font-weight:700;color:var(--ink)}#dbg{font:12px/1.4 monospace;background:#000;color:#9f9;padding:8px;border-radius:8px;max-height:220px;overflow:auto;white-space:pre-wrap}
 .embed body{background:transparent}.embed .wrap{padding:4px 2px}.embed h1,.embed .sub,.embed .hide-embed{display:none}
 /* Full screen: the same layout is used by the browser's own full screen and by the page-filling fallback (iPhone) */
+.ic{width:1.05em;height:1.05em;vertical-align:-.16em;fill:currentColor}
+/* strip under the picture: time on the left, full-screen key at the lower right corner */
+.screen{position:relative}
+.strip{display:flex;align-items:center;justify-content:space-between;background:#1b1b3a;color:#fff;height:48px;padding:0 0 0 14px;font-size:15px;font-variant-numeric:tabular-nums}
+.strip button{min-height:48px;border:0;border-radius:0;background:transparent;color:#fff;font-size:15px;display:inline-flex;align-items:center;gap:10px;padding:0 14px}.strip .ic{width:26px;height:26px;flex:none}
+.strip button:focus-visible{outline-offset:-4px}
+.fs .strip{display:none}
+#full{display:none}.fs #full{display:inline-block}
+#vid{position:absolute;left:0;top:0;width:100%;aspect-ratio:16/9;opacity:0;pointer-events:none}
 #cap,#turn{display:none}
 .embed{scrollbar-width:none}
 .fs,.fs body{overflow:hidden;background:#100f24}
@@ -80,20 +89,21 @@ a.btn.hot{background:var(--hot);color:#fff;border-color:var(--ink)}
  <div class="screen">
   <canvas id="cv" width="1280" height="720" aria-label="Animated physics lesson"></canvas>
   <div class="bar"><div id="prog"></div></div>
+  <div class="strip"><span id="tm">0:00</span><button id="fsb">Full screen 全螢幕<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3zM15 4h5v5h-2V6h-3zM4 15h2v3h3v2H4zM18 15h2v5h-5v-2h3z"/></svg></button></div>
  </div>
  <div id="cap" aria-hidden="true"></div>
  <p id="turn">Turn the phone sideways for a bigger picture.<br>手機轉橫，畫面更大。</p>
  <p class="sr" id="live" aria-live="polite"></p>
  <div class="ctrl">
-  <button id="prev" aria-label="Previous scene">⏮ Prev</button>
-  <button id="play">▶ Play</button>
-  <button id="next" aria-label="Next scene">Next ⏭</button>
+  <button id="prev" aria-label="Previous scene"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h3v16H4zM20 4v16L8 12z"/></svg> Prev</button>
+  <button id="play"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg> Play</button>
+  <button id="next" aria-label="Next scene">Next <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4h3v16h-3zM4 4l12 8L4 20z"/></svg></button>
   <div class="grp" role="group" aria-label="Subtitles"><span>CC</span>
    <button id="cc-en" aria-pressed="true">EN</button><button id="cc-zh" aria-pressed="false">中文</button><button id="cc-both" aria-pressed="false">Both 雙語</button><button id="cc-off" aria-pressed="false">Off</button>
   </div>
   <button id="snd" aria-pressed="true">🔊 Sound on 聲音開</button>
   <button id="narr" aria-pressed="true">🗣 Narration: English 旁白：開</button>
-  <button id="full">⛶ Full screen 全螢幕</button>
+  <button id="full">Exit full screen 離開全螢幕</button>
  </div>
  <div class="chips" id="chips"></div>
  <p class="note" id="wait" role="status" hidden>Loading the sound… 音檔載入中…</p>
@@ -485,6 +495,8 @@ function dbg(m){if(!DBG)return;const el=$('dbg');el.hidden=false;el.textContent=
    already mixed together. The picture follows this one track, so nothing else
    on the phone competes for the speaker. */
 const st={cc:'en',cur:-1,narr:true,lv:0,key:'',want:false};
+const UNIT=1,IC={play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg>',pause:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>',replay:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>',exit:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5L12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg>'};
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const S=()=>Lx.LEVELS[st.lv].scenes,TL=()=>TLS[st.lv];
 const vlang=()=>st.cc==='zh'?'zh':'en';
 const srcFor=()=>st.narr?`lesson-${vlang()}-${st.lv+1}.mp3`:MUSIC[st.lv];
@@ -493,23 +505,24 @@ const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function render(){
  const T=Math.min(au.currentTime||0,TL().total),p=at(T);
  Lx.drawFrame(g,p.i,p.t,st.cc,st.lv);
+ const tm=mmss(T)+' / '+mmss(TL().total);if($('tm').textContent!==tm)$('tm').textContent=tm;
  $('prog').style.width=Math.min(100,T/TL().total*100)+'%';
  if(p.i!==st.cur){st.cur=p.i;document.querySelectorAll('#chips button').forEach((b,j)=>b.setAttribute('aria-current',String(j===p.i)));}
  const key=st.lv+'-'+p.i+'-'+p.c;if(key!==st.key){st.key=key;const cue=S()[p.i].cues[p.c];$('live').textContent=st.cc==='off'?'':(st.cc==='zh'?cue[2]:cue[1]);$('cap').innerHTML=(st.cc==='en'||st.cc==='both'?'<p>'+esc(cue[1])+'</p>':'')+(st.cc==='zh'?'<p>'+esc(cue[2])+'</p>':st.cc==='both'?'<p class="zh2">'+esc(cue[2])+'</p>':'');if(fsOn)capFit();}
 }
 function loop(){render();if(!au.paused)requestAnimationFrame(loop);}
-function playBtn(){$('play').textContent=!au.paused?'⏸ Pause':((au.currentTime||0)>=TL().total-0.1?'↺ Replay':'▶ Play');}
+function playBtn(){$('play').innerHTML=!au.paused?IC.pause+' Pause':((au.currentTime||0)>=TL().total-0.1?IC.replay+' Replay':IC.play+' Play');}
 function setSrc(keepT,resume){const T=keepT?(au.currentTime||0):0;const want=srcFor();if(au.getAttribute('src')===want)return;dbg('load '+want);au.setAttribute('src',want);try{au.load()}catch(e){}
  au.addEventListener('loadedmetadata',()=>{try{au.currentTime=T}catch(e){}render();if(resume){const p=au.play();if(p&&p.catch)p.catch(()=>playBtn())}},{once:true});}
 function seek(i){i=Math.max(0,Math.min(S().length-1,i));try{au.currentTime=TL().sceneStart[i]+0.001}catch(e){}st.key='';render();}
 function chips(){$('chips').innerHTML=S().map((s,k)=>`<button id="sc-${k}">${k+1}. ${s.en}<br>${s.zh}</button>`).join('');S().forEach((s,k)=>$('sc-'+k).onclick=()=>seek(k));st.cur=-1;}
-function setCC(m){const before=vlang();st.cc=m;st.key='';for(const k of['en','zh','both','off'])$('cc-'+k).setAttribute('aria-pressed',String(k===m));if(st.narr&&vlang()!==before)setSrc(true,!au.paused);narrLabel();render();}
+function setCC(m){const before=vlang();st.cc=m;st.key='';for(const k of['en','zh','both','off'])$('cc-'+k).setAttribute('aria-pressed',String(k===m));if(st.narr&&vlang()!==before)setSrc(true,!au.paused);narrLabel();render();vPrep();}
 function nextBox(){const n=st.lv+1;$('after').hidden=false;$('t-link').href='tutor.html#level-'+n;$('t-link').textContent='Tutor time: Level '+n+' mindmap and reading → 家教時間';const nx=$('n-link');if(n<3){nx.hidden=false;nx.textContent='Level '+(n+1)+' animation → 第 '+(n+1)+' 層動畫';nx.onclick=e=>{e.preventDefault();setLv(n);$('after').hidden=true;}}else nx.hidden=true;postH();}
-function setLv(n,T){n=Math.max(0,Math.min(2,n|0));au.pause();st.lv=n;st.key='';$('after').hidden=true;for(let k=0;k<3;k++)$('lv-'+k).setAttribute('aria-pressed',String(k===n));au.setAttribute('src',srcFor());try{au.load()}catch(e){}if(typeof T==='number')au.addEventListener('loadedmetadata',()=>{try{au.currentTime=T}catch(e){}render()},{once:true});chips();$('t-top').href='tutor.html#level-'+(n+1);playBtn();render();try{history.replaceState(null,'',location.search+'#level-'+(n+1))}catch(e){}}
+function setLv(n,T){n=Math.max(0,Math.min(2,n|0));au.pause();st.lv=n;st.key='';$('after').hidden=true;for(let k=0;k<3;k++)$('lv-'+k).setAttribute('aria-pressed',String(k===n));au.setAttribute('src',srcFor());try{au.load()}catch(e){}if(typeof T==='number')au.addEventListener('loadedmetadata',()=>{try{au.currentTime=T}catch(e){}render()},{once:true});chips();vPrep();$('t-top').href='tutor.html#level-'+(n+1);playBtn();render();try{history.replaceState(null,'',location.search+'#level-'+(n+1))}catch(e){}}
 function narrLabel(){$('narr').setAttribute('aria-pressed',String(st.narr));$('narr').textContent=st.narr?(vlang()==='zh'?'🗣 Narration: 中文 旁白：開':'🗣 Narration: English 旁白：開'):'🗣 Narration: off 旁白：關';}
 $('play').onclick=()=>{
  if(au.paused){if((au.currentTime||0)>=TL().total-0.1||au.ended){try{au.currentTime=0}catch(e){}}$('after').hidden=true;st.want=true;
-  const p=au.play();if(p&&p.catch)p.catch(err=>{dbg('play refused '+(err&&err.name));st.want=false;$('play').textContent='▶ Play (tap again 再按一次)'});}
+  const p=au.play();if(p&&p.catch)p.catch(err=>{dbg('play refused '+(err&&err.name));st.want=false;$('play').innerHTML=IC.play+' Play (tap again 再按一次)'});}
  else{st.want=false;au.pause();}
 };
 au.addEventListener('play',()=>{playBtn();requestAnimationFrame(loop)});
@@ -524,7 +537,7 @@ $('prev').onclick=()=>{const p=at(au.currentTime||0);seek((au.currentTime||0)-TL
 $('next').onclick=()=>seek(at(au.currentTime||0).i+1);
 for(const k of['en','zh','both','off'])$('cc-'+k).onclick=()=>setCC(k);
 for(let k=0;k<3;k++)$('lv-'+k).onclick=()=>setLv(k);
-$('narr').onclick=()=>{st.narr=!st.narr;narrLabel();setSrc(true,!au.paused);};
+$('narr').onclick=()=>{st.narr=!st.narr;narrLabel();setSrc(true,!au.paused);vPrep();};
 $('snd').onclick=()=>{au.muted=!au.muted;$('snd').setAttribute('aria-pressed',String(!au.muted));$('snd').textContent=au.muted?'🔇 Sound off 聲音關':'🔊 Sound on 聲音開'};
 addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
 function postH(){if(EMBED&&!fsOn&&parent!==window){try{parent.postMessage({pahHeight:Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height)},'*')}catch(e){}}}
@@ -535,7 +548,7 @@ const root=document.documentElement;let fsOn=false,fsY=0;
 let fsQ=location.search;try{if(EMBED)fsQ+=parent.location.search}catch(e){}
 const fsPage=/[?&]fs=page/.test(fsQ);
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-function fsLabel(){$('full').textContent=!fsOn?'⛶ Full screen 全螢幕':(root.classList.contains('fs-side')?'✕ Exit\n離開':'✕ Exit full screen 離開全螢幕');}
+function fsLabel(){$('full').innerHTML=IC.exit+(root.classList.contains('fs-side')?' Exit<br>離開':' Exit full screen 離開全螢幕');}
 function capFit(){const c=$('cap');let z=22;c.style.fontSize=z+'px';if(root.classList.contains('fs-cap'))while(z>13&&c.scrollHeight>c.clientHeight)c.style.fontSize=--z+'px';}
 function fsFit(){
  if(!fsOn)return;const w=document.querySelector('.wrap'),c=getComputedStyle(w),px=k=>parseFloat(c[k])||0;
@@ -550,25 +563,62 @@ function fsFit(){
 function fsSet(on){
  if(on===fsOn)return;if(on)fsY=scrollY;fsOn=on;root.classList.toggle('fs',on);
  if(!on)root.classList.remove('fs-cap','fs-side');
- fsLabel();fsFit();render();if(!on){scrollTo(0,fsY);postH();}
+ fsLabel();fsFit();render();$(on?'full':'fsb').focus({preventScroll:true});if(!on){scrollTo(0,fsY);postH();}
 }
 function fsFill(){if(EMBED&&parent!==window)parent.postMessage({pahFull:true},'*');else fsSet(true);}
 function fsEnter(){
+ if(VID)return vEnter();
  const rq=root.requestFullscreen||root.webkitRequestFullscreen;
  if(fsPage||!rq||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))return fsFill();
- try{const p=rq.call(root);if(p&&p.catch)p.catch(fsFill)}catch(e){fsFill()}
+ try{const p=rq.call(root);if(p&&p.then)p.then(()=>{/* phones that allow it turn sideways by themselves */try{const q=screen.orientation.lock('landscape');if(q&&q.catch)q.catch(()=>{})}catch(e){}},fsFill)}catch(e){fsFill()}
 }
 function fsExit(){
  if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
  if(EMBED&&parent!==window)parent.postMessage({pahFull:false},'*');
  fsSet(false);
 }
-$('full').onclick=()=>fsOn?fsExit():fsEnter();
+$('full').onclick=fsExit;$('fsb').onclick=fsEnter;
 for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>fsSet(!!fsEl()));
 document.addEventListener('webkitfullscreenerror',fsFill);
 addEventListener('message',e=>{if(EMBED&&parent!==window&&e.source===parent&&e.data&&typeof e.data.pahFull==='boolean')fsSet(e.data.pahFull)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&fsOn&&!fsEl())fsExit()});
 addEventListener('resize',fsFit);if(window.ResizeObserver){const ro=new ResizeObserver(fsFit);ro.observe(document.querySelector('.wrap'));ro.observe(document.querySelector('.wrap>.ctrl'));}
+/* iPhone: Safari gives real full screen only to a video, so the key hands over to an MP4 of the same level and
+   language at the same second, and the page goes on from there afterwards. Only one of the two ever plays. */
+const VID=!fsPage&&(/[?&]fs=video/.test(fsQ)||('webkitEnterFullscreen' in HTMLVideoElement.prototype&&!(document.fullscreenEnabled||document.webkitFullscreenEnabled)));
+let vid=null,vf='',vPause=0,vT=0,vWas=false,vTimer=0;
+const vName=()=>st.narr&&st.cc!=='off'?`files/unit${UNIT}-animation${st.lv?'-level'+(st.lv+1):''}${st.cc==='en'?'':'-'+st.cc}.mp4`:'';
+function vPrep(){if(!vid||vf)return;const s=vName();if(vid.dataset.s===s)return;vid.dataset.s=s;if(s){vid.src=s;vid.preload='metadata'}else vid.removeAttribute('src');vid.load();}
+function vNote(on){const w=$('wait');if(on){w.textContent='Opening the full-screen player… 正在開啟全螢幕播放器…';w.hidden=false}else{w.hidden=true;w.textContent='Loading the sound… 音檔載入中…'}}
+function vOpen(){try{if(!vid.webkitDisplayingFullscreen)vid.webkitEnterFullscreen();return true}catch(e){dbg('video '+e.name);return false}}
+function vEnter(){
+ if(!vName())return fsFill();
+ if(vf)return;vPrep();vWas=!au.paused;vT=au.currentTime||0;if(vT>=TL().total-0.3)vT=0;
+ st.want=false;au.pause();$('after').hidden=true;vf='open';vPause=0;vid.muted=au.muted;
+ const ready=vid.readyState>=1;
+ if(ready)vid.currentTime=vT;else{vid.src=vName()+'#t='+vT.toFixed(2);vid.load();vNote(true);}
+ const p=vid.play();if(p&&p.catch)p.catch(e=>{dbg('video play '+e.name);if(vf==='open'&&e.name!=='AbortError')vFail()});
+ if(ready)vOpen();
+ clearTimeout(vTimer);vTimer=setTimeout(()=>{if(vf==='open')vFail()},10000);
+}
+function vFail(){vf='';clearTimeout(vTimer);vid.pause();vid.dataset.s='-';vNote(false);try{au.currentTime=vT}catch(e){}if(vWas){const p=au.play();if(p&&p.catch)p.catch(()=>playBtn())}fsFill();}
+function vBack(){
+ if(!vf)return;const T=vid.currentTime||vT,end=vid.ended||T>=TL().total-0.4,on=!end&&(!vid.paused||Date.now()-vPause<1500);
+ vf='';clearTimeout(vTimer);vNote(false);vid.pause();if(vid.dataset.s!==vName())vPrep();
+ try{au.currentTime=end?TL().total:T}catch(e){}st.key='';render();playBtn();
+ if(end)nextBox();else if(on){const p=au.play();if(p&&p.catch)p.catch(()=>playBtn())}
+}
+if(VID){
+ vid=document.createElement('video');vid.id='vid';vid.preload='metadata';vid.setAttribute('disablepictureinpicture','');vid.setAttribute('aria-hidden','true');vid.tabIndex=-1;document.querySelector('.screen').appendChild(vid);
+ vid.addEventListener('loadedmetadata',()=>{if(vf==='open'){if(Math.abs(vid.currentTime-vT)>1)vid.currentTime=vT;vOpen()}});
+ vid.addEventListener('webkitbeginfullscreen',()=>{if(!vf)return;vf='on';clearTimeout(vTimer);vNote(false)});
+ vid.addEventListener('webkitendfullscreen',vBack);
+ vid.addEventListener('pause',()=>{vPause=Date.now()});
+ vid.addEventListener('play',()=>{if(!vf)vid.pause()});
+ vid.addEventListener('error',()=>{if(vf==='open')vFail()});
+ vid.addEventListener('ended',()=>{try{vid.webkitExitFullscreen()}catch(e){}});
+ au.addEventListener('play',()=>{if(vf)au.pause()});
+}
 function start(d){if(d&&d.cc)st.cc=d.cc;const m=/level-(\d)/.exec(location.hash||'');const lv=d&&typeof d.lv==='number'?d.lv:(m?+m[1]-1:0);setLv(lv,d&&typeof d.T==='number'?d.T:undefined);setCC(st.cc);narrLabel();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{render();postH()});}
 window.claude?.hot?.snapshot?.(()=>({cc:st.cc,lv:st.lv,T:au.currentTime||0}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
